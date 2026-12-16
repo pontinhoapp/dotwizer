@@ -1,7 +1,7 @@
 import { CloseCode, Deferred, Room, Delayed, ServerError, definePlugins, validate, type Client as ColyseusClient } from "colyseus";
 import { UniqueSessionPlugin } from "colyseus/plugins/unique-session";
 import { StateView } from "@colyseus/schema";
-import { abandonMatch, applyAction, startMatch, startRound, type Action, type Game, type GameError, type GameEvent } from "@pontinho/rules";
+import { abandonMatch, applyAction, canBotGoOut, CHIP_TABLES, chooseBotAction, settleRound, startMatch, startRound, type Action, type Game, type GameError, type GameEvent, type MatchFinance } from "@pontinho/rules";
 import {
   CLOSE_CODES,
   chooseReturnMessageSchema,
@@ -37,7 +37,10 @@ const TURN_MS = 30_000;
 const RETURN_MS = 15_000;
 const COUNTDOWN_MS = 10_000;
 const AUTOMATIC_TURN_MS = 3_000;
+const BOT_STEP_MS = 1_500;
+const BOT_GO_OUT_MS = 3_000;
 const MAX_MESSAGES_PER_SECOND = 10;
+const [TRAINING_STAKES] = CHIP_TABLES;
 
 type Client = ColyseusClient<{ messages: ServerMessages; auth: PlayerAuth }>;
 type Reservation = ReturnType<PontinhoRoom["allowReconnection"]>;
@@ -64,11 +67,13 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
 
   private game?: Game;
   private turnTimer?: Delayed;
+  private botGoOutTimer?: Delayed;
   private nextRoundTimer?: Delayed;
   private returnTimer?: Delayed;
   private countdownTimer?: Delayed;
   private withBots = false;
   private chips?: ChipsMatch | FriendsChips;
+  private trainingFinances: MatchFinance[] = [];
   private breakElapsed = false;
   private registering = false;
   private aborted = false;
@@ -311,6 +316,9 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
     switch (event.type) {
       case "move":
         this.broadcast("move", { kind: event.kind, playerId: event.playerId, cardIds: event.cardIds });
+        if (event.kind === "draw") {
+          this.scheduleBotGoOut();
+        }
         return;
       case "turnStarted":
         this.startTurnTimer();
@@ -369,6 +377,8 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
 
   private openChipsMatch() {
     if (this.state.table === PRACTICE_TABLE) {
+      const startBalance = TRAINING_STAKES.minimumBalance;
+      this.mirrorTrainingFinances(this.state.order.toArray().map((playerId) => ({ playerId, startBalance, result: 0, deficit: 0 })));
       return;
     }
     const seats = [...this.userIds].map(([playerId, userId]) => ({ playerId, userId }));
@@ -391,11 +401,13 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
   }
 
   private settleChips(winnerId: string) {
-    if (!this.chips) {
-      return;
-    }
     const players = this.game?.players ?? [];
     const losers = players.filter((player) => player.id !== winnerId && player.roundPoints > 0).map((player) => ({ playerId: player.id, handPoints: player.roundPoints }));
+    if (!this.chips) {
+      const handPoints = Object.fromEntries(losers.map((loser) => [loser.playerId, loser.handPoints]));
+      this.mirrorTrainingFinances(settleRound({ finances: this.trainingFinances, handPoints, winnerId, pointValue: TRAINING_STAKES.pointValue }).finances);
+      return;
+    }
     this.registering = true;
     this.chips
       .settleRound({ winnerId, losers })
@@ -440,6 +452,7 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
 
   private stopMatch() {
     this.turnTimer?.clear();
+    this.botGoOutTimer?.clear();
     this.nextRoundTimer?.clear();
     this.returnTimer?.clear();
     this.state.turnDuration = 0;
@@ -462,6 +475,11 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
 
   private mirrorPixTransfers(transfers: PlayerPixTransfer[]) {
     this.state.pixTransfers.push(...transfers.map((transfer) => new PixTransferState(transfer)));
+  }
+
+  private mirrorTrainingFinances(finances: MatchFinance[]) {
+    this.trainingFinances = finances;
+    this.mirrorFinances(finances.map(({ playerId, startBalance, result, deficit }) => ({ playerId, result, deficit, balance: startBalance + result })));
   }
 
   private mirrorFinances(finances: ChipsFinance[]) {
@@ -525,6 +543,7 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
 
   private endRound({ wentOut, reason }: Extract<GameEvent, { type: "roundEnded" }>) {
     this.turnTimer?.clear();
+    this.botGoOutTimer?.clear();
     this.state.turnDuration = 0;
     this.announce(reason === "goOut" ? "wentOut" : "outOfCards", wentOut);
     this.settleChips(wentOut);
@@ -546,6 +565,10 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
       this.scheduleTurnPlay(TURN_MS);
       return;
     }
+    if (this.game && this.isBot(playerId) && chooseBotAction(this.game, playerId).type !== "draw") {
+      this.scheduleTurnPlay(BOT_STEP_MS);
+      return;
+    }
     this.apply(playerId, { type: "draw" });
     if (this.game?.phase === "playing") {
       this.scheduleTurnPlay(AUTOMATIC_TURN_MS);
@@ -560,6 +583,10 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
 
   private playForCurrentPlayer() {
     const playerId = this.game?.currentTurn ?? "";
+    if (this.isBot(playerId)) {
+      this.playBotStep(playerId);
+      return;
+    }
     if (!this.game?.hasDrawn) {
       this.apply(playerId, { type: "draw" });
       if (this.game?.phase === "playing") {
@@ -567,9 +594,43 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
       }
       return;
     }
-    const fullPlay = this.state.players.get(playerId)?.bot || !this.somePersonIsConnected();
-    const action: Action = fullPlay ? { type: "playAutomatically" } : { type: "playMovementOnly" };
+    const action: Action = this.somePersonIsConnected() ? { type: "playMovementOnly" } : { type: "playAutomatically" };
     this.apply(playerId, action);
+  }
+
+  private isBot(playerId: string) {
+    return this.state.players.get(playerId)?.bot === true;
+  }
+
+  private playBotStep(playerId: string) {
+    if (!this.game || this.goOutWithSomeBot()) {
+      return;
+    }
+    this.apply(playerId, chooseBotAction(this.game, playerId));
+    if (this.game.phase === "playing" && this.game.currentTurn === playerId) {
+      this.scheduleTurnPlay(BOT_STEP_MS);
+    }
+  }
+
+  private botReadyToGoOut() {
+    const game = this.game;
+    return game?.players.find(({ id }) => this.isBot(id) && canBotGoOut(game, id));
+  }
+
+  private scheduleBotGoOut() {
+    this.botGoOutTimer?.clear();
+    if (this.botReadyToGoOut()) {
+      this.botGoOutTimer = this.clock.setTimeout(() => this.goOutWithSomeBot(), BOT_GO_OUT_MS);
+    }
+  }
+
+  private goOutWithSomeBot() {
+    const bot = this.botReadyToGoOut();
+    if (!bot) {
+      return false;
+    }
+    this.apply(bot.id, { type: "goOut" });
+    return true;
   }
 
   private somePersonIsConnected() {

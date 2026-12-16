@@ -39,7 +39,6 @@ export function useTablePlay(room: Room<PontinhoState>, state: GameState, areas:
 
   function play(action: () => void) {
     if (!isMyTurn) {
-      showNotice(match.notices.waitYourTurn);
       return;
     }
     action();
@@ -50,7 +49,6 @@ export function useTablePlay(room: Room<PontinhoState>, state: GameState, areas:
 
   function meldCards(cardIds: string[]) {
     if (!state.hasDrawn) {
-      showNotice(match.notices.drawBeforeMeld);
       return;
     }
     play(() => sendAction(room, "meld", { cardIds }));
@@ -58,7 +56,6 @@ export function useTablePlay(room: Room<PontinhoState>, state: GameState, areas:
 
   function layOffCards(cardIds: string[], meldIndex: number) {
     if (!state.hasDrawn) {
-      showNotice(match.notices.drawBeforeLayOff);
       return;
     }
     if (cardIds.length === 1 && isJokerSwap(state, meldIndex, cardIds[0])) {
@@ -72,7 +69,6 @@ export function useTablePlay(room: Room<PontinhoState>, state: GameState, areas:
 
   function discardCard(cardId: string) {
     if (!state.hasDrawn) {
-      showNotice(match.notices.drawBeforeDiscard);
       return;
     }
     play(() => sendAction(room, "discard", cardId));
@@ -110,7 +106,6 @@ export function useTablePlay(room: Room<PontinhoState>, state: GameState, areas:
 
   function pressStock() {
     if (state.hasDrawn) {
-      showNotice(match.notices.alreadyDrew);
       return;
     }
     play(() => sendAction(room, "draw"));
@@ -122,7 +117,6 @@ export function useTablePlay(room: Room<PontinhoState>, state: GameState, areas:
       return;
     }
     if (selectedIds.length !== 1) {
-      showNotice(match.notices.selectOneToDiscard);
       return;
     }
     discardCard(selectedIds[0]);
@@ -170,29 +164,9 @@ export function useTablePlay(room: Room<PontinhoState>, state: GameState, areas:
     meldCards(cardIds);
   }
 
-  function status() {
-    if (noticeText) {
-      return noticeText;
-    }
-    if (activeJokerSwap) {
-      return match.status.placeJoker;
-    }
-    if (canGoOut) {
-      return match.status.goOutWithDiscard;
-    }
-    if (!isMyTurn) {
-      return match.status.turnOf.replace("{name}", state.players[state.currentTurn]?.name ?? "");
-    }
-    if (!state.hasDrawn) {
-      return match.status.draw;
-    }
-    return match.status.play;
-  }
-
   return {
     selectedIds,
-    hasNotice: noticeText !== "",
-    status: status(),
+    message: noticeText || (activeJokerSwap ? match.placeJoker : ""),
     jokerMeldIndex: activeJokerSwap?.meldIndex,
     highlightDiscard: (isMyTurn && state.hasDrawn) || canGoOut,
     toggle,

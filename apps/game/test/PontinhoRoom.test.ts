@@ -152,7 +152,7 @@ describe("PontinhoRoom", () => {
     const human = await connect(room, "Lucas", options);
     await room.waitForNextPatch();
     editGame(room, (game) => ({
-      ...withHand(game, human.sessionId, ["7-hearts-1", "7-clubs-1"]),
+      ...withPlayers(game, { [human.sessionId]: { hand: ["7-hearts-1", "7-clubs-1"] }, "bot-1": { hand: ["K-hearts-1", "2-clubs-1"] } }),
       discard: [cardById("7-spades-2")],
       currentTurn: "bot-1",
       lastDiscarder: "bot-2",

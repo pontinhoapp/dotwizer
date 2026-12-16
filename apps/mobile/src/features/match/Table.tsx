@@ -19,6 +19,7 @@ import { Measured } from "./Measured";
 import { Melds } from "./Melds";
 import { Piles } from "./Piles";
 import { PlayerPlate } from "./PlayerPlate";
+import { formatTableValue } from "@/shared/format/numbers";
 import { tableTitle } from "@/shared/format/tableTitle";
 import { announcementText, hasChips, isOffline, isSittingOut, needsExitConfirmation, wildCardsText, wildOf, type GameState } from "./state";
 import { useFlights } from "./useFlights";
@@ -70,6 +71,7 @@ export function Table({ room, state, onExit }: Props) {
                     isTurn={state.currentTurn === sessionId}
                     turn={turn}
                     narrow={narrow}
+                    showPoints
                   />
                 </Measured>
               </Fragment>
@@ -115,15 +117,6 @@ export function Table({ room, state, onExit }: Props) {
           </Measured>
         </View>
 
-        {play.hasNotice ? (
-          <View accessibilityRole="alert" style={styles.notice}>
-            <Icon name="alert" size={16} color={colors.onAction} />
-            <Text style={styles.noticeText}>{play.status}</Text>
-          </View>
-        ) : (
-          <Text style={styles.status}>{play.status}</Text>
-        )}
-
         <View style={styles.me}>
           <PlayerPlate
             name={me?.name ?? ""}
@@ -133,16 +126,17 @@ export function Table({ room, state, onExit }: Props) {
             sittingOut={isSittingOut(me)}
             isTurn={state.currentTurn === room.sessionId}
             turn={turn}
-            wide
           />
-          {myHand.length > 0 && (
-            <View style={styles.handPointsBox}>
-              <Text style={styles.handPoints}>{handPoints(myHand.map((card) => cardById(card.id)), wild)}</Text>
-              <View style={styles.handPointsHint}>
-                <Icon name="eye" size={12} color={colors.feltText} />
-                <Text style={styles.handPointsHintText}>{match.handPointsHint}</Text>
-              </View>
+          {play.message === "" ? (
+            <MyScore name={me?.name ?? ""} points={me?.points ?? 0} balance={me?.chipsBalance ?? 0} result={me?.chipsResult ?? 0} />
+          ) : (
+            <View accessibilityRole="alert" style={styles.notice}>
+              <Icon name="alert" size={16} color={colors.onAction} />
+              <Text style={styles.noticeText}>{play.message}</Text>
             </View>
+          )}
+          {myHand.length > 0 && (
+            <Text style={styles.handPoints}>{handPoints(myHand.map((card) => cardById(card.id)), wild)}</Text>
           )}
         </View>
 
@@ -153,6 +147,26 @@ export function Table({ room, state, onExit }: Props) {
         <FlightLayer flights={flights} onLanded={land} />
       </SafeAreaView>
     </WildContext>
+  );
+}
+
+function resultColor(result: number) {
+  if (result > 0) {
+    return colors.gain;
+  }
+  return result < 0 ? colors.loss : colors.text;
+}
+
+function MyScore({ name, points, balance, result }: { name: string; points: number; balance: number; result: number }) {
+  return (
+    <View style={styles.score}>
+      <Text style={styles.myName} numberOfLines={1}>
+        {name}
+      </Text>
+      <Text style={styles.myNumbers}>
+        {points} | <Text style={{ color: resultColor(result) }}>{formatTableValue(balance)}</Text>
+      </Text>
+    </View>
   );
 }
 
@@ -172,12 +186,11 @@ const styles = StyleSheet.create({
   middle: { flex: 1, flexDirection: "row", paddingTop: 16 },
   felt: { flex: 1 },
   feltArea: { flex: 1, paddingTop: FELT_TOP_PADDING },
-  status: { color: colors.feltSoft, fontSize: 13.5, fontFamily: fonts.regular, lineHeight: 19, textAlign: "center", marginVertical: 8, marginHorizontal: 12 },
-  notice: { marginVertical: 4, marginHorizontal: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.text, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  notice: { flexShrink: 1, marginHorizontal: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.text, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   noticeText: { flexShrink: 1, color: colors.onAction, fontSize: 13.5, fontFamily: fonts.semibold, lineHeight: 18, textAlign: "center" },
-  me: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: 4 },
-  handPointsBox: { alignItems: "flex-end", gap: 3 },
-  handPointsHint: { flexDirection: "row", alignItems: "center", gap: 4 },
-  handPointsHintText: { color: colors.feltText, fontSize: 11, fontFamily: fonts.regular },
-  handPoints: { color: colors.onSelected, fontSize: 24, fontFamily: fonts.display, fontVariant: ["tabular-nums"] },
+  score: { flex: 1, minWidth: 0, marginLeft: 8, gap: 1 },
+  myName: { color: colors.feltSoft, fontSize: 11, fontFamily: fonts.semibold },
+  myNumbers: { color: colors.text, fontSize: 12, fontFamily: fonts.semibold, fontVariant: ["tabular-nums"] },
+  me: { minHeight: 44, marginTop: 4, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 },
+  handPoints: { color: colors.onSelected, fontSize: 18, fontFamily: fonts.display, fontVariant: ["tabular-nums"] },
 });

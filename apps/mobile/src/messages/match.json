@@ -13,21 +13,7 @@
     "cancel": "Ficar"
   },
   "matchAborted": "A partida foi encerrada por uma falha nossa. As rodadas já pagas valem.",
-  "notices": {
-    "waitYourTurn": "Espere a sua vez",
-    "drawBeforeMeld": "Compre uma carta antes de baixar",
-    "drawBeforeLayOff": "Compre uma carta antes de encaixar",
-    "drawBeforeDiscard": "Compre uma carta antes de descartar",
-    "alreadyDrew": "Você já comprou nesta vez",
-    "selectOneToDiscard": "Selecione uma carta para descartar"
-  },
-  "status": {
-    "placeJoker": "Agora escolha onde o coringa vai: toque noutro jogo, ou selecione cartas e toque na mesa",
-    "goOutWithDiscard": "Toque duas vezes na mesa para bater com o descarte",
-    "turnOf": "Vez de {name}",
-    "draw": "Toque no monte para comprar ou use o descarte num jogo",
-    "play": "Baixe, encaixe ou descarte para passar a vez"
-  },
+  "placeJoker": "Agora escolha onde o coringa vai: toque noutro jogo, ou selecione cartas e toque na mesa",
   "summary": {
     "position": "#",
     "player": "Jogador",
@@ -81,7 +67,6 @@
     "finalBalance": "Saldo final"
   },
   "reconnecting": "Reconectando…",
-  "handPointsHint": "na mão · só você vê",
   "a11y": {
     "flipped": "Carta virada: {card}, fora do jogo",
     "lifeJokers": "Coringa de vida: {cards}",
