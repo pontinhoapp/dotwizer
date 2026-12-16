@@ -1,25 +1,34 @@
 # Cadastro
 
-Quem entra pela primeira vez, ou tem uma conta da Fatia 1 sem CPF, cai nesta tela pelo guard de `apps/mobile/src/app/_layout.tsx` (`profile.complete` falso). A pessoa preenche nome completo, CPF, data de nascimento e apelido no jogo, confere numa folha e salva. Depois de salvo, o cadastro trava.
+Quem entra pela primeira vez, ou tem uma conta da Fatia 1 sem CPF, cai nesta tela pelo guard de `apps/mobile/src/app/_layout.tsx` (`profile.complete` falso). A pessoa preenche nome completo, CPF, data de nascimento, celular e apelido no jogo, confere numa folha e salva. Depois de salvo, o cadastro trava.
 
 Código: `apps/mobile/src/features/profile/ProfileSetupScreen.tsx` e `useProfileSetup.ts`; na API, `POST /profile/registration` em `apps/api/src/modules/profile/`.
 
+## Pelo "Cadastre-se"
+
+A rota `apps/mobile/src/app/(auth)/signup.tsx` junta as etapas: e-mail e senha, os dados desta tela, a folha "Confira seus dados" e o código enviado ao e-mail (`signInWithOtp`, o mesmo do login). Com o código certo, o app grava a senha (`updateUser`) e chama o cadastro. Até lá, nada é gravado.
+
+- Falha ao enviar o código: volta ao e-mail, com o erro no campo.
+- CPF em outra conta ou menor de 18 anos: volta aos dados preenchidos, com o erro no campo. O e-mail já está confirmado e o código não é pedido de novo.
+- E-mail de uma conta com cadastro completo: a pessoa entra nela, sem trocar a senha nem os dados.
+
 ## Chamada
 
-`POST /profile/registration` com `{ fullName, cpf, birthDate, nickname }`, depois de "Salvar" na folha "Confira seus dados".
+`POST /profile/registration` com `{ fullName, cpf, birthDate, phone, nickname }`, depois de "Salvar" na folha "Confira seus dados".
 
 Antes de enviar, o app confere e só liga o "Salvar" com tudo válido:
 
 - nome completo de 1 a 100 caracteres, cortado pelo `maxLength`;
 - apelido válido pelo `nicknameSchema` do `packages/api-contract`, o mesmo da API. Errado: `profile.invalidNickname` no campo;
 - CPF com 11 dígitos e os dígitos verificadores certos (`isValidCpf` do `packages/api-contract`, o mesmo da API). O campo mostra a máscara `000.000.000-00` e envia só os dígitos. Errado: `profile.invalidCpf` no campo;
-- data de nascimento real no formato `DD/MM/AAAA`. Errada: `profile.invalidBirthDate` no campo.
+- data de nascimento real no formato `DD/MM/AAAA`. Errada: `profile.invalidBirthDate` no campo;
+- celular válido para o país escolhido (`phoneSchema`, o mesmo da API). O Brasil vem escolhido, o campo formata o número e mostra um exemplo do país, e envia com `+` e o código do país. Vazio ou incompleto ao sair do campo: só a borda de erro, sem texto.
 
 Conta antiga: o apelido e a data de nascimento já vêm preenchidos do perfil, e a pessoa completa nome completo e CPF.
 
 ## Sucesso
 
-A API responde 200 com o perfil completo. O app grava o perfil no cache (`setQueryData`) e o guard leva ao menu.
+A API responde 200 com o perfil completo. O app grava o perfil no cache (`setQueryData`), mostra `auth.signUpSuccess` com confete por 4 segundos e o guard leva ao menu. Com movimento reduzido no aparelho, aparece só a mensagem.
 
 ## Erros
 
@@ -44,6 +53,7 @@ Editar qualquer campo apaga o erro que veio da API.
 
 - Nome completo, CPF e data de nascimento são pedidos uma vez e travam ao salvar. Um CPF por conta, com os dígitos conferidos. (Plano.md, «Decisões», Cadastro)
 - 18 anos ou mais, com a data de nascimento no cadastro; menores bloqueados. (Plano.md, «Decisões», Idade)
+- Celular obrigatório, de qualquer país e sem confirmação por SMS. Contas com cadastro completo sem celular continuam entrando.
 - O cadastro não tem foto e tem uma tela de conferência antes de travar os dados. Contas sem CPF vão para o cadastro completar ao entrar. (Plano.md, fatia 2, «Decisões do Lucas (04/11/2026)»)
 - Nome completo de 1 a 100 caracteres, sem exigir sobrenome; apelido sem precisar ser único. O `name` da Fatia 1 virou o apelido. (Lucas, 04/11/2026, plano da fatia 2 aprovado: "segue as sugestões")
 - Apelido de 3 a 15 caracteres, com letras (inclusive acento e ç), números, espaço e símbolos do teclado, sem emoji. Apelido já gravado fora da regra continua valendo até a pessoa salvar outro. (Lucas, 06/11/2026 e 08/11/2026)

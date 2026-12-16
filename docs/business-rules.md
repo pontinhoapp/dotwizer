@@ -7,12 +7,14 @@ O detalhe de cada tela e de cada caso de uso do jogo, com chamadas e erros, fica
 ## Conta e cadastro
 
 ### Login
-- Entrada por e-mail com código de 6 dígitos ou pelo Google, na web e no celular. Apple quando o app for publicado no iPhone. (Plano.md, «Decisões», Login)
-- Senha opcional, com 8 caracteres ou mais, criada ou trocada no perfil. Quem tem senha pode entrar com ela; o código e o Google continuam valendo. Quem esqueceu a senha entra pelo código e troca no perfil. (Cliente, 11/11/2026; Lucas, 11/11/2026)
+- Entrada por e-mail e senha ou por código de 6 dígitos enviado ao e-mail, na web e no celular. Apple quando o app for publicado no iPhone.
+- "Cadastre-se" pede e-mail e senha de 8 caracteres ou mais, depois os dados pessoais e, por último, o código de 6 dígitos enviado ao e-mail. A senha e os dados só são gravados depois do código.
+- Quem entra pelo código com um e-mail novo também ganha uma conta, sem senha, e pode criar a senha em Configurações, Segurança, "Alterar senha".
+- Quem esqueceu a senha confirma o e-mail com um código de 6 dígitos e cria outra antes de entrar. Com a conta aberta, a senha só é alterada em Configurações, Segurança, "Alterar senha".
 
 ### Cadastro
 - Só maiores de 18 anos. A data de nascimento é pedida no cadastro e menores são bloqueados. (Plano.md, «Decisões», Idade)
-- O cadastro pede nome completo, CPF, data de nascimento e apelido. Não tem foto, que fica para o perfil. (Plano.md, fatia 2, «Decisões do Lucas (04/11/2026)»)
+- O cadastro pede nome completo, CPF, data de nascimento, celular e apelido. Não tem foto, que fica para o perfil. (Plano.md, fatia 2, «Decisões do Lucas (04/11/2026)»)
 - Nome completo, CPF e nascimento são pedidos uma vez e travam ao salvar, porque o saque vai para a conta no CPF da pessoa. Antes de travar, há uma tela de conferência, que avisa que os dados pessoais não poderão ser alterados. (Plano.md, «Decisões», Cadastro; cliente, 02/11/2026)
 - Um CPF por conta, com os dígitos verificadores conferidos. (Plano.md, «Decisões», Cadastro)
 - Nome completo de 1 a 100 caracteres, sem exigir sobrenome. (Lucas, 04/11/2026)
@@ -20,11 +22,11 @@ O detalhe de cada tela e de cada caso de uso do jogo, com chamadas e erros, fica
 - Para entrar em qualquer partida, inclusive no treino com robôs, o cadastro precisa estar completo. Contas sem CPF vão para o cadastro ao entrar. (Regras.md, «Tipos de partida»; Plano.md, fatia 2)
 
 ### Perfil
-- Podem mudar: foto, apelido, celular, endereço e senha. Nome, CPF e nascimento aparecem sem edição, com o CPF mascarado. (Plano.md, fatia 2, Perfil)
+- Podem mudar: foto, apelido, celular e endereço. Nome, CPF e nascimento aparecem sem edição, com o CPF mascarado. (Plano.md, fatia 2, Perfil)
 - O e-mail aparece só para leitura. (Plano.md, «Cortes do Lucas (05/11/2026)»)
-- Celular opcional, com 11 dígitos e sem confirmação por SMS. (Plano.md, «Cortes do Lucas (05/11/2026)» e «Decisões», Contato)
+- Celular obrigatório no cadastro, de qualquer país, com o código do país e sem confirmação por SMS. Pode ser alterado no perfil.
 - Endereço opcional: CEP, rua, número, complemento, bairro, cidade e UF. O CEP preenche o resto pelo ViaCEP. (Cliente, 11/11/2026; Lucas, 11/11/2026)
-- Foto da galeria. Até chegarem os bonecos da cliente, quem não tem foto aparece com a inicial do nome. (Plano.md, fatia 2, «Decisões do Lucas (04/11/2026)»)
+- Foto escolhida no seletor do próprio aparelho. Até chegarem os bonecos da cliente, quem não tem foto aparece com a inicial do nome. (Plano.md, fatia 2, «Decisões do Lucas (04/11/2026)»)
 
 ### Excluir conta
 - Excluir a conta desativa a conta e mantém o extrato. (Plano.md, «Decisões», Excluir conta)
@@ -55,9 +57,9 @@ No app, a mesa se chama pelo valor do ponto ("1 ficha por ponto", com "Mín. 1.0
 - Se duas pessoas tentam o último lugar, a segunda abre outra sala na mesma mesa. (Lucas, 04/11/2026)
 
 ### Treino com robôs
-- Só treino, sem nenhuma movimentação de fichas. (Regras.md, «Tipos de partida»)
+- Só treino, sem mexer nas fichas da carteira. Todos, inclusive os robôs, começam com 1.000 fictícias e, a cada rodada, quem perdeu paga 1 por ponto que ficou na mão a quem bateu. O valor só existe dentro da partida.
 - O jogador escolhe de 3 a 6 jogadores e o coringa: só o coringão ou também o coringa de vida (no app, "Coringa" e "Coringa de vira"). (Cliente, 02/11/2026 e 11/11/2026)
-- Os robôs jogam completo: compram, baixam os jogos que a mão permite, encaixam o que cabe e descartam uma carta aleatória entre as que podem ser descartadas. Esperam 3 s antes de jogar, para dar tempo de alguém bater na vez deles. (Regras.md, «Mesa e turnos»)
+- Os robôs jogam completo: compram do monte ou pegam o descarte quando ele serve, baixam jogos, encaixam cartas, trocam o coringa, descartam a carta que menos ajuda e batem, na vez deles ou fora dela. Fazem uma ação por vez e esperam 3 s antes de bater fora da vez.
 
 ### Com amigos
 - Sala privada, aberta por link ou pelo código de 6 caracteres, sem 0, O, 1 e I. Não aparece na lista de mesas. (Cliente, 11/11/2026; Lucas, 11/11/2026)

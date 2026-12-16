@@ -31,7 +31,7 @@ Não há resposta da API nesta tela. As recusas do jogo são as da pré-sala:
 
 ## Regra
 
-- Com robôs é só treino, sem movimentação de fichas. O jogador escolhe de 3 a 6 jogadores e o coringa: só o coringão ou também o coringa de vida. (Regras.md, «Tipos de partida»)
+- Com robôs é só treino, com fichas fictícias e sem mexer na carteira. O jogador escolhe de 3 a 6 jogadores e o coringa: só o coringão ou também o coringa de vida. (Regras.md, «Tipos de partida»)
 - Coringa de vida: no começo da rodada vira-se uma carta; valem como coringa as cartas seguintes nos dois naipes da cor. Rei vira ás. Coringão virado volta para o fundo do monte. Vale como o coringão em tudo e é sempre coringa. (Regras.md, «Coringas»)
 - A partida online usa só o coringão. (Regras.md, «Tipos de partida»)
 - Padrão de só o coringão e 4 jogadores, virada atrás do monte, selo, estrela e placas estreitas numa linha: sugestões do designer, aplicadas como provisórias até o ok do Lucas (design-fatia-2-parte-5.md, nas notas da rodada).

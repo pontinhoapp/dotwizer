@@ -24,7 +24,7 @@ Código: `apps/mobile/src/app/index.tsx`, com `useWallet`, `useDailyBonus`, `Chi
 | Pagamento | [pagamentos](pagamentos.md) (`/payments`) |
 | Estatísticas, logo abaixo de Pagamento | Tela vazia, só com o título (`/stats`) |
 | Foto, no topo | [perfil](perfil.md) (`/profile`), onde ficam o Sair e Configurações |
-| Configurações, dentro do Perfil | Aparência e Notificações (`/settings`) |
+| Configurações, dentro do Perfil | Aparência, Segurança (`/security`, com "Alterar senha") e Notificações (`/settings`) |
 | Manual DotWizer | Tela vazia, só com o título (`/manual`) |
 | Ajuda | Suporte por e-mail (`/help`): o endereço pontinho.app@gmail.com, "Enviar e-mail", que abre o app de e-mail, e "Copiar e-mail" |
 

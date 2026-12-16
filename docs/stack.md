@@ -27,12 +27,13 @@ O repositório é um monorepo com workspaces do npm (`package.json` da raiz). Ty
 | TanStack Query | 5.105 | Chamadas à API e cache |
 | Reanimated | 4.7.1 | Animações, inclusive as CSS da abertura e das telas |
 | Colyseus SDK | 0.18 | Conexão com o servidor do jogo |
-| Supabase JS | 2.118 | Login por código, senha e Google |
+| Supabase JS | 2.118 | Login por senha e por código |
 | AsyncStorage | 2.2.0 | Preferências no aparelho (cartas, feltro, lugar na mesa) |
 | expo-secure-store | 58.0 | Sessão do Supabase guardada cifrada no celular |
 | expo-notifications | 58.1 | Permissão de notificações |
 | expo-clipboard | 58.0 | Copiar o Pix Copia e Cola |
 | expo-image, expo-image-picker | 58.0 | Fotos e cartas; foto do perfil |
+| libphonenumber-js | 1.13 | Países, formato e validação do celular, também no contrato da API |
 | Fontes | Onest e Unbounded | `@expo-google-fonts` |
 
 Motor JavaScript no celular: Hermes. A web é exportada em página única (`web.output: "single"`) e servida pela Vercel ([`vercel.json`](../apps/mobile/vercel.json)).
