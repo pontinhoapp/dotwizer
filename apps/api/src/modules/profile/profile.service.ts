@@ -71,12 +71,12 @@ export class ProfileService {
     return this.toResponse({ user });
   }
 
-  async register({ userId, fullName, cpf, birthDate, nickname }: RegisterInput): Promise<ProfileResponse> {
+  async register({ userId, fullName, cpf, birthDate, phone, nickname }: RegisterInput): Promise<ProfileResponse> {
     if (!isAdult({ birthDate, today: brasiliaDay(this.now()) })) {
       throw new ApiError({ code: "underage" });
     }
     const user = await this.usersRepository
-      .register({ id: userId, fullName, cpf, birthDate, nickname })
+      .register({ id: userId, fullName, cpf, birthDate, phone, nickname })
       .catch((error: unknown) => {
         throw isUniqueConstraintViolation(error) ? new ApiError({ code: "cpfAlreadyRegistered" }) : error;
       });

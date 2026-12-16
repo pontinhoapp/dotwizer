@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { isValidCpf, NICKNAME_MAX_LENGTH, nicknameSchema, type ApiErrorCode } from "@pontinho/api-contract";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isValidCpf, NICKNAME_MAX_LENGTH, nicknameSchema, phoneSchema, type ApiErrorCode } from "@pontinho/api-contract";
 import { ApiError } from "@/shared/api/client";
 import { profileQueryOptions, register } from "@/shared/api/profile";
 import { CPF_INPUT_LENGTH, cpfDigits, formatCpf } from "@/shared/format/cpf";
+import { formatPhone, toPhone, toPhoneInput, type PhoneInput } from "@/shared/format/phone";
 import profileMessages from "@/messages/profile.json";
 import { BIRTH_DATE_INPUT_LENGTH, formatBirthDateInput, toBirthDateInput, toIsoDate } from "./birthDate";
 
@@ -24,24 +25,30 @@ export function typedError({ text, length, left, valid, message }: { text: strin
   return "";
 }
 
-export function useProfileSetup() {
+export function useProfileSetup({ onSaved, onLocked }: { onSaved?: () => void; onLocked?: () => void } = {}) {
   const queryClient = useQueryClient();
-  const { data: profile } = useQuery(profileQueryOptions());
+  const profile = queryClient.getQueryData(profileQueryOptions().queryKey);
   const [fullName, setFullName] = useState("");
   const [cpfText, setCpfText] = useState("");
   const [cpfLeft, setCpfLeft] = useState(false);
   const [birthDateText, setBirthDateText] = useState(() => (profile?.birthDate ? toBirthDateInput(profile.birthDate) : ""));
   const [birthDateLeft, setBirthDateLeft] = useState(false);
+  const [phoneInput, setPhoneInput] = useState(() => toPhoneInput(profile?.phone));
+  const [phoneLeft, setPhoneLeft] = useState(false);
   const [nickname, setNickname] = useState(profile?.nickname ?? "");
   const [nicknameLeft, setNicknameLeft] = useState(Boolean(profile?.nickname));
   const [confirming, setConfirming] = useState(false);
   const save = useMutation({
     mutationFn: register,
-    onSuccess: (saved) => queryClient.setQueryData(profileQueryOptions().queryKey, saved),
+    onSuccess: (saved) => {
+      onSaved?.();
+      queryClient.setQueryData(profileQueryOptions().queryKey, saved);
+    },
     onError: (error) => {
       setConfirming(false);
       if (errorCodeOf(error) === "registrationLocked") {
         queryClient.invalidateQueries({ queryKey: profileQueryOptions().queryKey });
+        onLocked?.();
       }
     },
   });
@@ -49,8 +56,10 @@ export function useProfileSetup() {
   const cpf = cpfDigits(cpfText);
   const cpfValid = isValidCpf(cpf);
   const birthDate = toIsoDate(birthDateText);
+  const phone = toPhone(phoneInput);
+  const phoneValid = phoneSchema.safeParse(phone).success;
   const nicknameValid = nicknameSchema.safeParse(nickname).success;
-  const canSave = fullName.trim().length > 0 && cpfValid && birthDate !== undefined && nicknameValid;
+  const canSave = fullName.trim().length > 0 && cpfValid && birthDate !== undefined && phoneValid && nicknameValid;
   const errorCode = errorCodeOf(save.error);
 
   function edit(setter: (text: string) => void) {
@@ -71,7 +80,7 @@ export function useProfileSetup() {
     if (!canSave || birthDate === undefined) {
       return;
     }
-    save.mutate({ fullName: fullName.trim(), cpf, birthDate, nickname: nickname.trim() });
+    save.mutate({ fullName: fullName.trim(), cpf, birthDate, phone, nickname: nickname.trim() });
   }
 
   return {
@@ -91,6 +100,14 @@ export function useProfileSetup() {
       "underage",
       typedError({ text: birthDateText, length: BIRTH_DATE_INPUT_LENGTH, left: birthDateLeft, valid: birthDate !== undefined, message: profileMessages.invalidBirthDate }),
     ),
+    phoneInput,
+    phoneText: formatPhone(phone),
+    changePhone: (input: PhoneInput) => {
+      save.reset();
+      setPhoneInput(input);
+    },
+    leavePhone: () => setPhoneLeft(true),
+    phoneInvalid: phoneLeft && !phoneValid,
     nickname,
     changeNickname: edit(setNickname),
     leaveNickname: () => setNicknameLeft(true),
@@ -100,6 +117,7 @@ export function useProfileSetup() {
     review: () => setConfirming(canSave),
     fix: () => setConfirming(false),
     saving: save.isPending,
+    saved: save.isSuccess,
     error: save.error && !FIELD_ERROR_CODES.some((code) => code === errorCode) ? save.error.message : "",
     submit,
   };

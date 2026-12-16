@@ -23,7 +23,7 @@ import {
 } from "../src/index.ts";
 
 describe("api-contract", () => {
-  const registration = { fullName: "Ana Souza", cpf: "11144477735", birthDate: "2000-01-01", nickname: "Ana" };
+  const registration = { fullName: "Ana Souza", cpf: "11144477735", birthDate: "2000-01-01", phone: "+5511987654321", nickname: "Ana" };
 
   it("rejects extra fields in request bodies", () => {
     const result = registrationBodySchema.safeParse({ ...registration, admin: true });
@@ -57,10 +57,18 @@ describe("api-contract", () => {
     assert.strictEqual(isValidCpf("111.444.777-35"), false);
   });
 
-  it("accepts a cell phone with 11 digits only", () => {
-    assert.strictEqual(updateProfileBodySchema.safeParse({ phone: "51998765432" }).success, true);
-    assert.strictEqual(updateProfileBodySchema.safeParse({ phone: "5198765432" }).success, false);
-    assert.strictEqual(updateProfileBodySchema.safeParse({ phone: "(51) 99876-5432" }).success, false);
+  it("requires the cell phone in the registration", () => {
+    assert.strictEqual(registrationBodySchema.safeParse(registration).success, true);
+    assert.strictEqual(registrationBodySchema.safeParse({ ...registration, phone: undefined }).success, false);
+    assert.strictEqual(registrationBodySchema.safeParse({ ...registration, phone: "5198765432" }).success, false);
+  });
+
+  it("accepts a valid cell phone of any country, with the country code and no mask", () => {
+    assert.strictEqual(updateProfileBodySchema.safeParse({ phone: "+5551998765432" }).success, true);
+    assert.strictEqual(updateProfileBodySchema.safeParse({ phone: "+351912345678" }).success, true);
+    assert.strictEqual(updateProfileBodySchema.safeParse({ phone: "51998765432" }).success, false);
+    assert.strictEqual(updateProfileBodySchema.safeParse({ phone: "+555198765432" }).success, false);
+    assert.strictEqual(updateProfileBodySchema.safeParse({ phone: "+55 (51) 99876-5432" }).success, false);
   });
 
   it("accepts letters with accents, numbers, spaces and keyboard symbols in the nickname", () => {

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "@/shared/theme/colors";
+import { useKeyboardInset } from "./useKeyboardInset";
 
 const KEYBOARD_BEHAVIOR = process.env.EXPO_OS === "ios" ? "padding" : undefined;
 const WEB_ENTRANCE = {
@@ -15,12 +16,13 @@ type Props = { children: ReactNode; glow?: boolean };
 
 export function Screen({ children, glow = false }: Props) {
   const reduceMotion = useReducedMotion();
+  const keyboardInset = useKeyboardInset();
   const animated = process.env.EXPO_OS === "web" && !reduceMotion;
 
   return (
     <Animated.View style={[styles.screen, glow && styles.glow, animated && WEB_ENTRANCE]}>
       <SafeAreaView style={styles.fill}>
-        <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} style={styles.fill}>
+        <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} style={[styles.fill, keyboardInset > 0 && { paddingBottom: keyboardInset }]}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>

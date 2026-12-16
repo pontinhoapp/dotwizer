@@ -4,23 +4,32 @@ import { CPF_INPUT_LENGTH } from "@/shared/format/cpf";
 import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
 import { Notice } from "@/shared/ui/Notice";
+import { PhoneField } from "@/shared/ui/PhoneField";
 import { Screen } from "@/shared/ui/Screen";
+import { ScreenHeader } from "@/shared/ui/ScreenHeader";
 import { Sheet } from "@/shared/ui/Sheet";
 import { TextField } from "@/shared/ui/TextField";
 import { colors } from "@/shared/theme/colors";
 import { fonts } from "@/shared/theme/fonts";
+import lobby from "@/messages/lobby.json";
 import profile from "@/messages/profile.json";
 import { BIRTH_DATE_INPUT_LENGTH } from "./birthDate";
-import { useProfileSetup } from "./useProfileSetup";
+import type { useProfileSetup } from "./useProfileSetup";
 
-export function ProfileSetupScreen() {
-  const setup = useProfileSetup();
+type Props = { setup: ReturnType<typeof useProfileSetup>; onConfirm: () => void; confirming?: boolean; onBack?: () => void };
+
+export function ProfileSetupScreen({ setup, onConfirm, confirming = false, onBack }: Props) {
+  const saving = setup.saving || confirming;
 
   return (
     <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        {profile.title}
-      </Text>
+      {onBack ? (
+        <ScreenHeader title={profile.title} backLabel={lobby.back} onBack={onBack} />
+      ) : (
+        <Text accessibilityRole="header" style={styles.title}>
+          {profile.title}
+        </Text>
+      )}
       {setup.error !== "" && <Notice text={setup.error} tone="danger" />}
       <View style={styles.lock}>
         <Icon name="lock" size={18} color={colors.action} />
@@ -47,6 +56,7 @@ export function ProfileSetupScreen() {
         onBlur={setup.leaveBirthDate}
         error={setup.birthDateError}
       />
+      <PhoneField value={setup.phoneInput} onChange={setup.changePhone} onBlur={setup.leavePhone} invalid={setup.phoneInvalid} />
       <View style={styles.field}>
         <TextField
           label={profile.nicknameLabel}
@@ -70,10 +80,11 @@ export function ProfileSetupScreen() {
           <SummaryLine label={profile.fullNameLabel} value={setup.fullName.trim()} />
           <SummaryLine label={profile.cpfLabel} value={setup.cpfText} />
           <SummaryLine label={profile.birthDateLabel} value={setup.birthDateText} />
+          <SummaryLine label={profile.phoneLabel} value={setup.phoneText} />
         </View>
         <Text style={styles.warning}>{profile.confirmWarning}</Text>
-        <Button title={setup.saving ? profile.saving : profile.save} onPress={setup.submit} loading={setup.saving} />
-        <Button title={profile.fix} onPress={setup.fix} variant="secondary" disabled={setup.saving} />
+        <Button title={saving ? profile.saving : profile.save} onPress={onConfirm} loading={saving} />
+        <Button title={profile.fix} onPress={setup.fix} variant="secondary" disabled={saving} />
       </Sheet>
     </Screen>
   );

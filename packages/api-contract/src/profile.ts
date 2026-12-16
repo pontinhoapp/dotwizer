@@ -1,3 +1,4 @@
+import { isValidPhoneNumber } from "libphonenumber-js/mobile";
 import { z } from "zod";
 import { AVATAR_CONTENT_TYPES, BRAZILIAN_STATES, FULL_NAME_MAX_LENGTH, NICKNAME_MAX_LENGTH } from "./constants.ts";
 import { isoDateSchema, userIdSchema } from "./common.ts";
@@ -36,8 +37,9 @@ export const nicknameSchema = z
 
 export const phoneSchema = z
   .string()
-  .regex(/^\d{11}$/)
-  .describe("Celular com 11 dígitos, sem máscara.");
+  .regex(/^\+\d+$/)
+  .refine((phone) => isValidPhoneNumber(phone), { message: "Celular inválido" })
+  .describe("Celular de qualquer país, com + e o código do país, sem máscara. Ex.: +5511961234567.");
 
 export const addressSchema = z
   .strictObject({
@@ -71,7 +73,7 @@ export const profileResponseSchema = z.object({
   fullName: z.string().nullable().describe("Nome completo. Nulo até o cadastro, que trava o campo."),
   cpf: z.string().nullable().describe("CPF com os 11 dígitos. Só sai para a própria conta. Nulo até o cadastro, que trava o campo."),
   birthDate: isoDateSchema.nullable().describe("Data de nascimento. Nula até o cadastro, que trava o campo."),
-  phone: z.string().nullable().describe("Celular com 11 dígitos, ou nulo quando a conta não tem."),
+  phone: z.string().nullable().describe("Celular com + e o código do país, ou nulo quando a conta não tem."),
   address: addressSchema.nullable().describe("Endereço, ou nulo quando a conta não tem."),
   photoUrl: z.string().nullable().describe("URL pública da foto, ou nulo quando a conta não tem foto."),
   bankAccount: bankAccountSchema.nullable().describe("Conta bancária para receber, ou nulo quando a conta não cadastrou."),
@@ -85,6 +87,7 @@ export const registrationBodySchema = z.strictObject({
   fullName: z.string().trim().min(1).max(FULL_NAME_MAX_LENGTH).describe("Nome completo, de 1 a 100 caracteres."),
   cpf: cpfSchema,
   birthDate: isoDateSchema.describe("Data de nascimento. A conta precisa ter 18 anos ou mais (data de Brasília)."),
+  phone: phoneSchema,
   nickname: nicknameSchema,
 });
 export type RegistrationBody = z.infer<typeof registrationBodySchema>;

@@ -37,10 +37,10 @@ export default function RootLayout() {
 }
 
 function Routes() {
-  const { userId } = useSession();
+  const { userId, entryHold } = useSession();
   const linkingUrl = Linking.useLinkingURL();
   const signedIn = Boolean(userId);
-  const { profile, loading, failed, retry } = useProfile({ signedIn });
+  const { profile, loading, failed, retry } = useProfile({ signedIn: signedIn && entryHold !== "signUp" });
   const [fontsLoaded, fontsFailed] = useFonts({ Onest_400Regular, Onest_500Medium, Onest_600SemiBold, Onest_700Bold, Unbounded_600SemiBold });
   const [splashFinished, setSplashFinished] = useState(false);
   const fontsReady = fontsLoaded || fontsFailed !== null;
@@ -64,7 +64,9 @@ type AppContentProps = { signedIn: boolean; profileComplete: boolean; failed: bo
 
 function AppContent({ signedIn, profileComplete, failed, retry, linkingUrl }: AppContentProps) {
   const { room } = useMatch();
-  useFriendsLinkAfterLogin(linkingUrl, signedIn && profileComplete);
+  const { entryHold } = useSession();
+  const canEnter = signedIn && !entryHold;
+  useFriendsLinkAfterLogin(linkingUrl, canEnter && profileComplete);
 
   if (failed) {
     return <ProfileLoadError onRetry={retry} />;
@@ -72,13 +74,18 @@ function AppContent({ signedIn, profileComplete, failed, retry, linkingUrl }: Ap
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.night } }}>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={!signedIn || entryHold === "signUp"}>
         <Stack.Screen name="(auth)/login" />
+        <Stack.Screen name="(auth)/signup" />
+        <Stack.Screen name="(auth)/recover" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && !profileComplete}>
+      <Stack.Protected guard={signedIn && entryHold === "newPassword"}>
+        <Stack.Screen name="(auth)/new-password" />
+      </Stack.Protected>
+      <Stack.Protected guard={(canEnter && !profileComplete) || entryHold === "welcome"}>
         <Stack.Screen name="(auth)/profile-setup" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && profileComplete}>
+      <Stack.Protected guard={canEnter && profileComplete}>
         <Stack.Screen name="index" />
         <Stack.Screen name="lobby" />
         <Stack.Screen name="training" />
@@ -89,6 +96,7 @@ function AppContent({ signedIn, profileComplete, failed, retry, linkingUrl }: Ap
         <Stack.Screen name="payments" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="appearance" />
+        <Stack.Screen name="security" />
         <Stack.Screen name="stats" />
         <Stack.Screen name="manual" />
         <Stack.Screen name="help" />

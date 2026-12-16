@@ -20,7 +20,7 @@ describe("matches routes", () => {
         method: "POST",
         url: "/profile/registration",
         headers,
-        payload: { fullName: `Jogador ${index + 1}`, cpf: cpfs[index], birthDate: "1990-05-20", nickname: `Jogador ${index + 1}` },
+        payload: { fullName: `Jogador ${index + 1}`, cpf: cpfs[index], birthDate: "1990-05-20", phone: "+5511987654321", nickname: `Jogador ${index + 1}` },
       });
       const purchase = await testApp.app.inject({
         method: "POST",

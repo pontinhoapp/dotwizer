@@ -8,7 +8,7 @@ import { ProfileService, type ProfileTransaction } from "./profile.service.ts";
 
 const userId = randomUUID();
 const now = () => new Date("2026-11-02T12:00:00Z");
-const registration = { fullName: "Ana Souza Lima", cpf: "11144477735", birthDate: "1990-05-20", nickname: "Ana" };
+const registration = { fullName: "Ana Souza Lima", cpf: "11144477735", birthDate: "1990-05-20", phone: "+5511987654321", nickname: "Ana" };
 
 function userRecord(overrides: Partial<UserRecord> = {}): UserRecord {
   return { id: userId, email: "ana@example.com", nickname: null, fullName: null, cpf: null, birthDate: null, phone: null, address: null, bankAccount: null, photoPath: null, pixKeyRegisteredAt: null, pixSettlement: false, active: true, ...overrides };
@@ -136,11 +136,11 @@ describe("ProfileService", () => {
     it("changes the nickname and the phone", async () => {
       const { service, updates } = buildService({ user: userRecord(registration) });
 
-      const profile = await service.update({ userId, nickname: "Aninha", phone: "51998765432" });
+      const profile = await service.update({ userId, nickname: "Aninha", phone: "+5551998765432" });
 
-      assert.deepStrictEqual(updates, [{ id: userId, nickname: "Aninha", phone: "51998765432", address: undefined, photoPath: undefined }]);
+      assert.deepStrictEqual(updates, [{ id: userId, nickname: "Aninha", phone: "+5551998765432", address: undefined, photoPath: undefined }]);
       assert.strictEqual(profile.nickname, "Aninha");
-      assert.strictEqual(profile.phone, "51998765432");
+      assert.strictEqual(profile.phone, "+5551998765432");
     });
 
     it("saves a photo that was uploaded for this user", async () => {

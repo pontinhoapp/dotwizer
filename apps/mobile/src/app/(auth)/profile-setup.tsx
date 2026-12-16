@@ -1,5 +1,14 @@
+import { useSession } from "@/features/auth/SessionProvider";
+import { SignUpSuccess } from "@/features/auth/SignUpSuccess";
 import { ProfileSetupScreen } from "@/features/profile/ProfileSetupScreen";
+import { useProfileSetup } from "@/features/profile/useProfileSetup";
 
 export default function ProfileSetup() {
-  return <ProfileSetupScreen />;
+  const { holdEntry, releaseEntry } = useSession();
+  const setup = useProfileSetup({ onSaved: () => holdEntry("welcome") });
+
+  if (setup.saved) {
+    return <SignUpSuccess onFinished={releaseEntry} />;
+  }
+  return <ProfileSetupScreen setup={setup} onConfirm={setup.submit} />;
 }

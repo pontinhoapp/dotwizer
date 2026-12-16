@@ -31,6 +31,11 @@ export default function Settings() {
           <Text style={styles.title}>{settings.appearance}</Text>
           <Icon name="chevron" size={18} color={colors.faint} />
         </Pressable>
+        <Pressable onPress={() => router.push("/security")} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+          <Icon name="lock" size={22} color={colors.text} />
+          <Text style={styles.title}>{settings.security}</Text>
+          <Icon name="chevron" size={18} color={colors.faint} />
+        </Pressable>
         <Pressable
           onPress={toggleNotifications}
           accessibilityRole="switch"

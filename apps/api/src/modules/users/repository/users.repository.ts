@@ -55,6 +55,7 @@ interface RegisterInput {
   fullName: string;
   cpf: string;
   birthDate: string;
+  phone: string;
   nickname: string;
 }
 
@@ -121,10 +122,10 @@ export class UsersRepository {
     return rows.map(toRecord);
   }
 
-  async register({ id, fullName, cpf, birthDate, nickname }: RegisterInput): Promise<UserRecord | null> {
+  async register({ id, fullName, cpf, birthDate, phone, nickname }: RegisterInput): Promise<UserRecord | null> {
     const { count } = await this.client.user.updateMany({
       where: { id, cpf: null },
-      data: { fullName, cpf, birthDate: fromIsoDate({ isoDate: birthDate }), nickname },
+      data: { fullName, cpf, birthDate: fromIsoDate({ isoDate: birthDate }), phone, nickname },
     });
     if (count === 0) {
       return null;

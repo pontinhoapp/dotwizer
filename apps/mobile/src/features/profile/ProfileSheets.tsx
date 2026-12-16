@@ -1,28 +1,17 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { NICKNAME_MAX_LENGTH, nicknameSchema, phoneSchema } from "@pontinho/api-contract";
+import { toPhone, toPhoneInput } from "@/shared/format/phone";
 import { Button } from "@/shared/ui/Button";
 import { ErrorLine } from "@/shared/ui/Notice";
+import { PhoneField } from "@/shared/ui/PhoneField";
 import { TextField } from "@/shared/ui/TextField";
 import { colors } from "@/shared/theme/colors";
 import { fonts } from "@/shared/theme/fonts";
-import lobby from "@/messages/lobby.json";
 import profile from "@/messages/profile.json";
 import { typedError } from "./useProfileSetup";
 
 type SaveProps = { saving: boolean; error: string };
-
-export function PhotoSheet({ onPick, onClose }: { onPick: () => void; onClose: () => void }) {
-  return (
-    <>
-      <Text accessibilityRole="header" style={styles.title}>
-        {profile.changePhoto}
-      </Text>
-      <Button title={profile.choosePhotoFromGallery} onPress={onPick} variant="secondary" />
-      <Button title={lobby.back} onPress={onClose} variant="plain" />
-    </>
-  );
-}
 
 export function NicknameSheet({ current, saving, error, onSave }: SaveProps & { current: string; onSave: (nickname: string) => void }) {
   const [nickname, setNickname] = useState(current);
@@ -59,7 +48,8 @@ export function NicknameSheet({ current, saving, error, onSave }: SaveProps & { 
 }
 
 export function PhoneSheet({ current, saving, error, onSave }: SaveProps & { current: string; onSave: (phone: string) => void }) {
-  const [phone, setPhone] = useState(current);
+  const [input, setInput] = useState(() => toPhoneInput(current));
+  const phone = toPhone(input);
   const canSave = phoneSchema.safeParse(phone).success && !saving;
 
   function save() {
@@ -71,16 +61,7 @@ export function PhoneSheet({ current, saving, error, onSave }: SaveProps & { cur
 
   return (
     <>
-      <TextField
-        label={profile.phoneLabel}
-        value={phone}
-        onChangeText={setPhone}
-        keyboardType="number-pad"
-        maxLength={11}
-        autoComplete="tel"
-        onSubmitEditing={save}
-        autoFocus
-      />
+      <PhoneField value={input} onChange={setInput} onSubmitEditing={save} autoFocus />
       <ErrorLine text={error} />
       <Button title={saving ? profile.saving : profile.save} onPress={save} disabled={!canSave} loading={saving} />
     </>

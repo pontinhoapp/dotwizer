@@ -1,11 +1,18 @@
-import { createContext, use, useEffect, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import type { DevLoginResponse } from "@pontinho/api-contract";
 import { endDevLogin, useDevLogin } from "@/shared/api/devLogin";
 import { supabase } from "@/shared/supabase/client";
 
-type SessionState = { userId: string | null | undefined };
+export type EntryHold = "newPassword" | "signUp" | "welcome";
+
+type SessionState = {
+  userId: string | null | undefined;
+  entryHold: EntryHold | undefined;
+  holdEntry: (reason: EntryHold) => void;
+  releaseEntry: () => void;
+};
 
 const SessionContext = createContext<SessionState | undefined>(undefined);
 
@@ -22,6 +29,8 @@ function signedInUserId(session: Session | null | undefined, devLogin: DevLoginR
 export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [session, setSession] = useState<Session | null>();
+  const [entryHold, setEntryHold] = useState<EntryHold>();
+  const releaseEntry = useCallback(() => setEntryHold(undefined), []);
   const devLogin = useDevLogin();
 
   useEffect(() => {
@@ -29,13 +38,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (event === "SIGNED_OUT") {
         queryClient.clear();
         endDevLogin();
+        setEntryHold(undefined);
       }
       setSession(nextSession);
     });
     return () => data.subscription.unsubscribe();
   }, [queryClient]);
 
-  return <SessionContext value={{ userId: signedInUserId(session, devLogin) }}>{children}</SessionContext>;
+  const state = {
+    userId: signedInUserId(session, devLogin),
+    entryHold,
+    holdEntry: setEntryHold,
+    releaseEntry,
+  };
+
+  return <SessionContext value={state}>{children}</SessionContext>;
 }
 
 export function useSession() {

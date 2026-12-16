@@ -6,18 +6,18 @@ import { Logo } from "@/shared/ui/Logo";
 import { ErrorLine, Notice } from "@/shared/ui/Notice";
 import { Screen } from "@/shared/ui/Screen";
 import { TextField } from "@/shared/ui/TextField";
+import { TextLink } from "@/shared/ui/TextLink";
 import { colors } from "@/shared/theme/colors";
 import { fonts } from "@/shared/theme/fonts";
 import auth from "@/messages/auth.json";
 import { CodeField } from "./CodeField";
 import { DevLogin } from "./DevLogin";
-import type { GoogleLogin } from "./GoogleLogin";
 import { useEmailLogin } from "./useEmailLogin";
-import { useGoogleLogin } from "./useGoogleLogin";
 
 type EmailLogin = ReturnType<typeof useEmailLogin>;
+type CodeLogin = Pick<EmailLogin, "email" | "code" | "setCode" | "codeError" | "confirmCode" | "canConfirmCode" | "checking" | "changeEmail">;
 
-function EmailStep({ login, google }: { login: EmailLogin; google: GoogleLogin }) {
+function EmailStep({ login }: { login: EmailLogin }) {
   return (
     <>
       <TextField
@@ -29,47 +29,35 @@ function EmailStep({ login, google }: { login: EmailLogin; google: GoogleLogin }
         autoCapitalize="none"
         autoComplete="email"
         textContentType="emailAddress"
-        onSubmitEditing={login.usingPassword ? undefined : login.requestCode}
-        error={login.usingPassword ? "" : login.error}
+        error={login.emailError}
       />
-      {login.usingPassword ? (
-        <>
-          <TextField
-            label={auth.passwordLabel}
-            value={login.password}
-            onChangeText={login.setPassword}
-            secureTextEntry
-            autoComplete="current-password"
-            textContentType="password"
-            onSubmitEditing={login.signIn}
-            error={login.error}
-          />
-          <Button title={login.signingIn ? auth.checking : auth.confirmCode} onPress={login.signIn} disabled={!login.canSignInWithPassword} loading={login.signingIn} />
-          <Button title={auth.useCode} onPress={() => login.switchToPassword(false)} variant="plain" />
-        </>
-      ) : (
-        <>
-          <Button title={login.sending ? auth.sending : auth.sendCode} onPress={login.requestCode} disabled={!login.canRequestCode} loading={login.sending} />
-          <Button title={auth.usePassword} onPress={() => login.switchToPassword(true)} variant="plain" />
-        </>
-      )}
-      <Button
-        title={google.status === "checking" ? auth.checking : auth.google}
-        onPress={google.signIn}
-        variant="secondary"
-        loading={google.status !== "idle"}
+      <TextField
+        label={auth.passwordLabel}
+        value={login.password}
+        onChangeText={login.setPassword}
+        secureTextEntry
+        autoComplete="current-password"
+        textContentType="password"
+        onSubmitEditing={login.signIn}
+        error={login.passwordError}
       />
-      <ErrorLine text={google.error} />
+      <TextLink title={auth.forgotPassword} href="/recover" align="flex-start" />
+      <Button title={login.signingIn ? auth.checking : auth.usePassword} onPress={login.signIn} disabled={!login.canSignInWithPassword} loading={login.signingIn} />
+      <Button title={login.sending ? auth.sending : auth.useCode} onPress={login.requestCode} variant="plain" disabled={!login.canRequestCode} loading={login.sending} />
+      <View style={styles.signUp}>
+        <Text style={styles.noAccount}>{auth.noAccount}</Text>
+        <TextLink title={auth.signUpLink} href="/signup" />
+      </View>
     </>
   );
 }
 
-function CodeStep({ login }: { login: EmailLogin }) {
+export function CodeStep({ login }: { login: CodeLogin }) {
   return (
     <>
       <Text style={styles.hint}>{auth.codeSentTo.replace("{email}", login.email.trim())}</Text>
-      <CodeField value={login.code} onChange={login.setCode} onSubmit={login.confirmCode} invalid={login.error !== ""} />
-      <ErrorLine text={login.error} />
+      <CodeField value={login.code} onChange={login.setCode} onSubmit={login.confirmCode} invalid={login.codeError !== ""} />
+      <ErrorLine text={login.codeError} />
       <Button
         title={login.checking ? auth.checking : auth.confirmCode}
         onPress={login.confirmCode}
@@ -83,7 +71,6 @@ function CodeStep({ login }: { login: EmailLogin }) {
 
 export function LoginScreen({ notice }: { notice?: string }) {
   const login = useEmailLogin();
-  const google = useGoogleLogin();
   const sessionEnd = useSessionEndReason();
 
   return (
@@ -94,7 +81,7 @@ export function LoginScreen({ notice }: { notice?: string }) {
       </View>
       {notice && <Notice text={notice} tone="neutral" />}
       {sessionEnd && <Notice text={SESSION_END_TEXTS[sessionEnd]} tone={sessionEnd === "expired" ? "neutral" : "danger"} />}
-      {login.codeSent ? <CodeStep login={login} /> : <EmailStep login={login} google={google} />}
+      {login.codeSent ? <CodeStep login={login} /> : <EmailStep login={login} />}
       {!login.codeSent && <DevLogin />}
     </Screen>
   );
@@ -102,5 +89,7 @@ export function LoginScreen({ notice }: { notice?: string }) {
 
 const styles = StyleSheet.create({
   hero: { flex: 1, minHeight: 260, alignItems: "center", justifyContent: "center", gap: 22 },
+  signUp: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  noAccount: { color: colors.textSoft, fontSize: 14, fontFamily: fonts.regular },
   hint: { color: colors.textSoft, fontSize: 15, fontFamily: fonts.regular, lineHeight: 22 },
 });

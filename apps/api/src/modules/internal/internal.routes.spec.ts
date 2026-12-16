@@ -105,7 +105,7 @@ describe("internal routes", () => {
         method: "POST",
         url: "/profile/registration",
         headers,
-        payload: { fullName: "Ana Souza Lima", cpf: "11144477735", birthDate: "1990-05-20", nickname: "Ana" },
+        payload: { fullName: "Ana Souza Lima", cpf: "11144477735", birthDate: "1990-05-20", phone: "+5511987654321", nickname: "Ana" },
       });
       const purchase = await testApp.app.inject({
         method: "POST",
@@ -142,7 +142,7 @@ describe("internal routes", () => {
         method: "POST",
         url: "/profile/registration",
         headers,
-        payload: { fullName: "Ana Souza Lima", cpf: "11144477735", birthDate: "1990-05-20", nickname: "Ana" },
+        payload: { fullName: "Ana Souza Lima", cpf: "11144477735", birthDate: "1990-05-20", phone: "+5511987654321", nickname: "Ana" },
       });
 
       const response = await post("/internal/players/entry", { accessToken });

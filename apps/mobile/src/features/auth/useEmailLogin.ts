@@ -5,12 +5,13 @@ import { clearSessionEnd } from "@/shared/api/sessionEnd";
 import { supabase } from "@/shared/supabase/client";
 import auth from "@/messages/auth.json";
 import errors from "@/messages/errors.json";
+import { useSession, type EntryHold } from "./SessionProvider";
 
 export const CODE_LENGTH = 6;
 const NETWORK_FAILURE_STATUS = 0;
 
-async function sendEmailCode(email: string) {
-  const { error } = await supabase.auth.signInWithOtp({ email });
+async function sendEmailCode({ email, shouldCreateUser }: { email: string; shouldCreateUser: boolean }) {
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser } });
   if (error) {
     throw error;
   }
@@ -36,11 +37,12 @@ const AUTH_CODE_TEXTS: Record<string, string> = {
   over_request_rate_limit: errors.tooManyRequests,
   otp_expired: auth.invalidCode,
   email_address_invalid: auth.sendFailed,
+  weak_password: auth.weakPassword,
 };
 
 type AuthTexts = { fallback: string; serverFailure: string };
 
-function authErrorText(error: Error | null, { fallback, serverFailure }: AuthTexts) {
+export function authErrorText(error: Error | null, { fallback, serverFailure }: AuthTexts) {
   if (!error) {
     return "";
   }
@@ -57,31 +59,38 @@ const SEND_TEXTS: AuthTexts = { fallback: auth.sendFailed, serverFailure: auth.s
 const VERIFY_TEXTS: AuthTexts = { fallback: auth.invalidCode, serverFailure: errors.generic };
 const PASSWORD_TEXTS: AuthTexts = { fallback: auth.wrongPassword, serverFailure: errors.generic };
 
-type LoginErrors = { sendError: Error | null; verifyError: Error | null; passwordError: Error | null };
+type Options = { hold?: EntryHold; onVerified?: (password: string) => void };
 
-function loginError({ sendError, verifyError, passwordError }: LoginErrors) {
-  return authErrorText(sendError, SEND_TEXTS) || authErrorText(verifyError, VERIFY_TEXTS) || authErrorText(passwordError, PASSWORD_TEXTS);
-}
-
-export function useEmailLogin() {
+export function useEmailLogin({ hold, onVerified }: Options = {}) {
+  const { holdEntry, releaseEntry } = useSession();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
-  const [usingPassword, setUsingPassword] = useState(false);
   const sendCode = useMutation({ mutationFn: sendEmailCode });
-  const verifyCode = useMutation({ mutationFn: verifyEmailCode });
+  const verifyCode = useMutation({
+    mutationFn: verifyEmailCode,
+    onMutate: () => {
+      if (hold) {
+        holdEntry(hold);
+      }
+    },
+    onError: releaseEntry,
+    onSuccess: () => onVerified?.(password),
+  });
   const passwordLogin = useMutation({ mutationFn: signInWithPassword });
 
-  const canRequestCode = email.trim().length > 0 && !sendCode.isPending;
+  const signingInOrSending = sendCode.isPending || passwordLogin.isPending;
+  const canRequestCode = email.trim().length > 0 && !signingInOrSending;
   const canConfirmCode = code.trim().length === CODE_LENGTH && !verifyCode.isPending;
-  const canSignInWithPassword = email.trim().length > 0 && password.length > 0 && !passwordLogin.isPending;
+  const canSignInWithPassword = email.trim().length > 0 && password.length > 0 && !signingInOrSending;
 
   function requestCode() {
     if (!canRequestCode) {
       return;
     }
     clearSessionEnd();
-    sendCode.mutate(email.trim());
+    passwordLogin.reset();
+    sendCode.mutate({ email: email.trim(), shouldCreateUser: hold !== "newPassword" });
   }
 
   function confirmCode() {
@@ -96,14 +105,8 @@ export function useEmailLogin() {
       return;
     }
     clearSessionEnd();
-    passwordLogin.mutate({ email: email.trim(), password });
-  }
-
-  function switchToPassword(use: boolean) {
     sendCode.reset();
-    passwordLogin.reset();
-    setPassword("");
-    setUsingPassword(use);
+    passwordLogin.mutate({ email: email.trim(), password });
   }
 
   function changeEmail() {
@@ -113,7 +116,9 @@ export function useEmailLogin() {
   }
 
   return {
-    error: loginError({ sendError: sendCode.error, verifyError: verifyCode.error, passwordError: passwordLogin.error }),
+    emailError: authErrorText(sendCode.error, SEND_TEXTS),
+    codeError: authErrorText(verifyCode.error, VERIFY_TEXTS),
+    passwordError: authErrorText(passwordLogin.error, PASSWORD_TEXTS),
     email,
     setEmail,
     code,
@@ -121,10 +126,9 @@ export function useEmailLogin() {
     codeSent: sendCode.isSuccess,
     sending: sendCode.isPending,
     checking: verifyCode.isPending,
+    verified: verifyCode.isSuccess,
     password,
     setPassword,
-    usingPassword,
-    switchToPassword,
     signingIn: passwordLogin.isPending,
     canSignInWithPassword,
     signIn,

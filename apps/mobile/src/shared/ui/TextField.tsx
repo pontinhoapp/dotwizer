@@ -1,31 +1,34 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { colors } from "@/shared/theme/colors";
 import { fonts } from "@/shared/theme/fonts";
 import { ErrorLine } from "./Notice";
 
-type Props = TextInputProps & { label: string; error?: string };
+type Props = TextInputProps & { label: string; error?: string; invalid?: boolean; leading?: ReactNode };
 
-export function TextField({ label, error = "", style, onFocus, onBlur, ...inputProps }: Props) {
+export function TextField({ label, error = "", invalid = error !== "", leading, style, onFocus, onBlur, ...inputProps }: Props) {
   const [focused, setFocused] = useState(false);
 
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        {...inputProps}
-        accessibilityLabel={label}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
-        placeholderTextColor={colors.faint}
-        style={[styles.input, focused && styles.inputFocused, error !== "" && styles.inputError, style]}
-      />
+      <View style={styles.row}>
+        {leading}
+        <TextInput
+          {...inputProps}
+          accessibilityLabel={label}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
+          placeholderTextColor={colors.faint}
+          style={[styles.input, focused && styles.inputFocused, invalid && styles.inputError, style]}
+        />
+      </View>
       <ErrorLine text={error} />
     </View>
   );
@@ -34,7 +37,10 @@ export function TextField({ label, error = "", style, onFocus, onBlur, ...inputP
 const styles = StyleSheet.create({
   field: { alignSelf: "stretch", gap: 8 },
   label: { color: colors.textSoft, fontSize: 14, fontFamily: fonts.semibold },
+  row: { flexDirection: "row", gap: 8 },
   input: {
+    flex: 1,
+    minWidth: 0,
     height: 54,
     paddingHorizontal: 16,
     borderRadius: 14,

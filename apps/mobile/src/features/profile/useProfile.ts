@@ -6,8 +6,8 @@ export function useProfile({ signedIn }: { signedIn: boolean }) {
 
   return {
     profile: query.data,
-    loading: query.isLoading,
-    failed: query.isLoadingError,
+    loading: signedIn && query.isLoading,
+    failed: signedIn && query.isLoadingError,
     retry: () => query.refetch(),
   };
 }

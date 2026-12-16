@@ -86,13 +86,13 @@ describe("profile routes", () => {
     assert.strictEqual(response.json().code, "accountDisabled");
   });
 
-  const registration = { fullName: "Ana Souza Lima", cpf: "11144477735", birthDate: "1990-05-20", nickname: "Ana" };
+  const registration = { fullName: "Ana Souza Lima", cpf: "11144477735", birthDate: "1990-05-20", phone: "+5511987654321", nickname: "Ana" };
 
   function register(headers: { authorization: string }, payload: Record<string, unknown> = registration) {
     return testApp.app.inject({ method: "POST", url: "/profile/registration", headers, payload });
   }
 
-  it("registers full name, CPF, birth date and nickname and completes the profile", async () => {
+  it("registers full name, CPF, birth date, phone and nickname and completes the profile", async () => {
     const { headers } = await testApp.signIn();
 
     const saved = await register(headers, { ...registration, fullName: "  Ana Souza Lima ", nickname: "  Ana  " });
@@ -103,6 +103,7 @@ describe("profile routes", () => {
     assert.strictEqual(read.json().fullName, "Ana Souza Lima");
     assert.strictEqual(read.json().cpf, "11144477735");
     assert.strictEqual(read.json().birthDate, "1990-05-20");
+    assert.strictEqual(read.json().phone, "+5511987654321");
     assert.strictEqual(read.json().nickname, "Ana");
     assert.strictEqual(read.json().complete, true);
   });
@@ -210,25 +211,25 @@ describe("profile routes", () => {
     await register(headers);
 
     const nickname = await update(headers, { nickname: "  Aninha " });
-    const phone = await update(headers, { phone: "51998765432" });
+    const phone = await update(headers, { phone: "+5551998765432" });
     const read = await testApp.app.inject({ method: "GET", url: "/profile", headers });
 
     assert.strictEqual(nickname.statusCode, 200);
     assert.strictEqual(phone.statusCode, 200);
     assert.deepStrictEqual(phone.json(), read.json());
     assert.strictEqual(read.json().nickname, "Aninha");
-    assert.strictEqual(read.json().phone, "51998765432");
+    assert.strictEqual(read.json().phone, "+5551998765432");
     assert.strictEqual(read.json().fullName, "Ana Souza Lima");
     assert.strictEqual(read.json().cpf, "11144477735");
   });
 
-  it("refuses to change the locked fields and a phone without 11 digits", async () => {
+  it("refuses to change the locked fields and a phone without the country code", async () => {
     const { headers } = await testApp.signIn();
     await register(headers);
 
     const fullName = await update(headers, { fullName: "Outra Pessoa" });
     const birthDate = await update(headers, { birthDate: "2000-01-01" });
-    const phone = await update(headers, { phone: "5198765432" });
+    const phone = await update(headers, { phone: "51998765432" });
 
     assert.strictEqual(fullName.statusCode, 400);
     assert.strictEqual(birthDate.statusCode, 400);

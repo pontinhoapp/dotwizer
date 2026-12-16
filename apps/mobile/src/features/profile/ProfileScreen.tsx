@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { profileQueryOptions } from "@/shared/api/profile";
 import { maskCpf } from "@/shared/format/cpf";
+import { formatPhone } from "@/shared/format/phone";
 import { formatChips } from "@/shared/format/numbers";
 import { goBackOrHome } from "@/shared/navigation/goBackOrHome";
 import { Avatar } from "@/shared/ui/Avatar";
@@ -22,14 +23,13 @@ import profileMessages from "@/messages/profile.json";
 import wallet from "@/messages/wallet.json";
 import { toBirthDateInput } from "./birthDate";
 import { AddressSheet } from "./AddressSheet";
-import { PasswordSheet } from "./PasswordSheet";
-import { DeleteSheet, NicknameSheet, PhoneSheet, PhotoSheet } from "./ProfileSheets";
+import { DeleteSheet, NicknameSheet, PhoneSheet } from "./ProfileSheets";
 import { useDeleteAccount } from "./useDeleteAccount";
 import { useProfileUpdate } from "./useProfileUpdate";
 
 const UNKNOWN = "—";
 
-type SheetName = "photo" | "nickname" | "phone" | "address" | "password" | "delete";
+type SheetName = "nickname" | "phone" | "address" | "delete";
 
 type SignOut = { signOut: () => void; pending: boolean; error: string };
 
@@ -70,7 +70,7 @@ export function ProfileScreen({ balance, signOut }: Props) {
           <View style={styles.game}>
             <View style={styles.photo}>
               <Avatar name={profile.nickname ?? ""} size={76} photoUrl={profile.photoUrl} />
-              <Pressable onPress={() => open("photo")} disabled={update.saving} accessibilityRole="button" style={styles.photoButton}>
+              <Pressable onPress={choosePhoto} disabled={update.saving} accessibilityRole="button" style={styles.photoButton}>
                 <Text style={styles.photoButtonText}>{update.saving ? profileMessages.saving : profileMessages.changePhoto}</Text>
               </Pressable>
             </View>
@@ -107,9 +107,8 @@ export function ProfileScreen({ balance, signOut }: Props) {
           <View style={styles.box}>
             <Text style={[styles.boxTitle, styles.boxTitleRow]}>{profileMessages.contact}</Text>
             <ContactLine label={auth.emailLabel} value={profile.email} />
-            <ContactLine label={profileMessages.phoneLabel} value={profile.phone ?? UNKNOWN} onChange={() => open("phone")} />
-            <ContactLine label={profileMessages.addressLabel} value={addressSummary(profile.address)} onChange={() => open("address")} />
-            <ContactLine label={profileMessages.passwordLabel} value={profileMessages.passwordValue} onChange={() => open("password")} last />
+            <ContactLine label={profileMessages.phoneLabel} value={profile.phone ? formatPhone(profile.phone) : UNKNOWN} onChange={() => open("phone")} />
+            <ContactLine label={profileMessages.addressLabel} value={addressSummary(profile.address)} onChange={() => open("address")} last />
           </View>
           <View style={styles.box}>
             <NavLine icon="settings" title={home.settings} hint={home.settingsHint} onPress={() => router.push("/settings")} last />
@@ -126,11 +125,9 @@ export function ProfileScreen({ balance, signOut }: Props) {
         </Pressable>
       </View>
       <Sheet visible={sheet !== undefined} onClose={close}>
-        {sheet === "photo" && <PhotoSheet onPick={choosePhoto} onClose={close} />}
         {sheet === "nickname" && <NicknameSheet current={profile?.nickname ?? ""} saving={update.saving} error={update.error} onSave={(nickname) => update.save({ nickname })} />}
         {sheet === "phone" && <PhoneSheet current={profile?.phone ?? ""} saving={update.saving} error={update.error} onSave={(phone) => update.save({ phone })} />}
         {sheet === "address" && <AddressSheet current={profile?.address ?? null} saving={update.saving} error={update.error} onSave={(address) => update.save({ address })} />}
-        {sheet === "password" && <PasswordSheet onSaved={close} />}
         {sheet === "delete" && <DeleteSheet deleting={deletion.pending} error={deletion.error} onDelete={deletion.remove} onCancel={close} />}
       </Sheet>
     </Screen>
