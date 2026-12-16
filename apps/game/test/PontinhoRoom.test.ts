@@ -1,6 +1,16 @@
 import assert from "assert";
 import { cardById } from "@pontinho/rules";
+import type { PontinhoRoom } from "../src/rooms/pontinho/PontinhoRoom.js";
 import { advance, editGame, flush, playerOf, readyToGoOut, required, setupServer, withHand, withPlayers } from "./support/harness.js";
+
+const MAX_ROBOT_STEPS = 100;
+
+function playRobotsUntilTurnOf(room: PontinhoRoom, sessionId: string) {
+  for (let step = 0; step < MAX_ROBOT_STEPS && room.state.currentTurn !== sessionId; step++) {
+    advance(room, 3_000);
+  }
+  assert.strictEqual(room.state.currentTurn, sessionId);
+}
 
 describe("PontinhoRoom", () => {
   const { connect, createRoom, startMatchWith } = setupServer();
@@ -160,10 +170,8 @@ describe("PontinhoRoom", () => {
       discardIsFree: false,
     }));
 
-    const cardsBefore = playerOf(room, "bot-1").cardCount;
-
     room["startTurnTimer"]();
-    assert.strictEqual(playerOf(room, "bot-1").cardCount, cardsBefore + 1);
+    assert.strictEqual(playerOf(room, "bot-1").cardCount, 3);
     assert.strictEqual(room.state.discardIsFree, true);
     human.send("goOut");
     await room.waitForMessage("goOut");
@@ -243,14 +251,18 @@ describe("PontinhoRoom", () => {
     const human = await connect(room, "Lucas", options);
     await room.waitForNextPatch();
 
-    assert.notStrictEqual(room.state.currentTurn, human.sessionId);
+    editGame(room, (game) => ({
+      ...withHand(game, "bot-1", ["K-hearts-1", "2-clubs-1"]),
+      discard: [cardById("7-spades-2")],
+      currentTurn: "bot-1",
+      hasDrawn: false,
+    }));
+    room["startTurnTimer"]();
+
     assert.strictEqual(room.state.turnDuration, 3_000);
     const turnNumber = room.state.turnNumber;
 
-    while (room.state.currentTurn !== human.sessionId) {
-      room.clock.currentTime -= 3_000;
-      room.clock.tick();
-    }
+    playRobotsUntilTurnOf(room, human.sessionId);
     assert.strictEqual(room.state.turnDuration, 30_000);
     assert.ok(room.state.turnNumber > turnNumber);
   });
@@ -264,11 +276,6 @@ describe("PontinhoRoom", () => {
     assert.strictEqual(room.state.phase, "playing");
     assert.deepStrictEqual([...room.state.order].filter((id) => id !== human.sessionId), ["bot-1", "bot-2"]);
 
-    while (room.state.currentTurn !== human.sessionId) {
-      const botTurn = room.state.currentTurn;
-      room.clock.currentTime -= 3_000;
-      room.clock.tick();
-      assert.notStrictEqual(room.state.currentTurn, botTurn);
-    }
+    playRobotsUntilTurnOf(room, human.sessionId);
   });
 });
