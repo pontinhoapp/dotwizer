@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { randomUUID } from "expo-crypto";
 import { ApiError } from "@/shared/api/client";
+import { newIdempotencyKey } from "@/shared/api/idempotencyKey";
 import { buyChips, getPurchase } from "@/shared/api/store";
 import { walletQueryOptions } from "@/shared/api/wallet";
 import errors from "@/messages/errors.json";
@@ -26,7 +26,7 @@ export function usePurchase() {
 
   function keyFor(quantity: number) {
     if (attempt.current?.quantity !== quantity) {
-      attempt.current = { quantity, idempotencyKey: randomUUID() };
+      attempt.current = { quantity, idempotencyKey: newIdempotencyKey() };
     }
     return attempt.current.idempotencyKey;
   }
