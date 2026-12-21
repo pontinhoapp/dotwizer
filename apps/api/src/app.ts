@@ -15,6 +15,8 @@ import { friendsMatchesRoutes } from "./modules/friends-matches/friends-matches.
 import { internalRoutes } from "./modules/internal/internal.routes.ts";
 import { matchesRoutes } from "./modules/matches/matches.routes.ts";
 import { profileRoutes } from "./modules/profile/profile.routes.ts";
+import { progressRoutes } from "./modules/progress/progress.routes.ts";
+import { statsRoutes } from "./modules/stats/stats.routes.ts";
 import { storeRoutes } from "./modules/store/store.routes.ts";
 import { walletRoutes } from "./modules/wallet/wallet.routes.ts";
 
@@ -41,6 +43,8 @@ function registerRoutes({ app, services, env }: RegisterRoutesInput): void {
     scope.addHook("onRequest", createAuthenticateHook({ authService: services.auth }));
     await scope.register(profileRoutes({ service: services.profile }));
     await scope.register(walletRoutes({ service: services.wallet }));
+    await scope.register(progressRoutes({ service: services.progress }));
+    await scope.register(statsRoutes({ service: services.stats }));
     await scope.register(storeRoutes({ service: services.store }));
     await scope.register(matchesRoutes({ service: services.matches }));
   });

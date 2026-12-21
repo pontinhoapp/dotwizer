@@ -38,6 +38,8 @@ export const colors = {
   warningText: "#F2E6A6",
   brandDot: "#FF5A4E",
   danger: "#C2353A",
+  coin: "#F5C542",
+  coinEdge: "#C98F16",
 };
 
 export const felts = {

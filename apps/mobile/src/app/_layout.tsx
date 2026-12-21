@@ -93,11 +93,14 @@ function AppContent({ signedIn, profileComplete, failed, retry, linkingUrl }: Ap
         <Stack.Screen name="amigos/[codigo]" />
         <Stack.Screen name="store" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="personal-info" />
         <Stack.Screen name="payments" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="appearance" />
         <Stack.Screen name="security" />
         <Stack.Screen name="stats" />
+        <Stack.Screen name="level" />
+        <Stack.Screen name="check-in" />
         <Stack.Screen name="manual" />
         <Stack.Screen name="help" />
         <Stack.Protected guard={room !== undefined}>

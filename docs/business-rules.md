@@ -63,9 +63,9 @@ No app, a mesa se chama pelo valor do ponto ("1 ficha por ponto", com "Mín. 1.0
 
 ### Com amigos
 - Sala privada, aberta por link ou pelo código de 6 caracteres, sem 0, O, 1 e I. Não aparece na lista de mesas. (Cliente, 11/11/2026; Lucas, 11/11/2026)
-- Quem cria escolhe de 3 a 6 lugares, o coringa (como no treino) e uma das 7 mesas. (Lucas, 12/11/2026)
+- A sala tem 4 lugares. Quem cria escolhe o coringa (como no treino) e uma das 7 mesas. (Lucas, 12/11/2026 e 20/12/2026)
 - Não vale fichas da carteira: todos começam com o saldo mínimo da mesa escolhida, as fichas passam entre os jogadores só dentro da partida, e não há bônus de vitória nem saldo mínimo para entrar. O resultado de cada um fica gravado para o ranking. (Lucas, 12/11/2026)
-- A partida começa quando os lugares enchem ou quando o dono toca em Começar, com pelo menos 3 pessoas. Se o dono sai, o próximo da mesa vira dono. Não há bloqueio de 30 s no Sair. (Lucas, 12/11/2026)
+- A partida começa quando entra a 4ª pessoa ou quando o dono toca em Começar, com pelo menos 3. Se o dono sai, o próximo da mesa vira dono. Não há bloqueio de 30 s no Sair. (Lucas, 12/11/2026)
 - Quem cai guarda o lugar e volta, como na mesa online. (Lucas, 11/11/2026)
 - **Acerto por Pix:** só para contas com a flag `pix_settlement` ligada no banco. Quem cria a sala digita os reais por ponto. Todos precisam da flag: quem entra sem ela faz a sala perder o Pix, e quem tem a flag sem chave Pix cadastrada não entra. No fim, o app mostra quem paga quanto a quem, com o menor número de Pix, cada um com o Pix Copia e Cola e o QR na chave CPF de quem recebe. Nenhum dinheiro passa pelo app. (Lucas, 13/11/2026)
 
@@ -139,6 +139,12 @@ No app, a mesa se chama pelo valor do ponto ("1 ficha por ponto", com "Mín. 1.0
 - **Vitória:** o vencedor recebe da casa 10 vezes o valor do ponto da mesa, registrado à parte. Não há bônus quando ele vence porque os outros saíram, quando está fora da partida, nem quando a partida cai por falha nossa. (Regras.md, «Bônus de vitória»)
 - **Diário:** 100 fichas, uma vez por dia do calendário de Brasília, com resgate manual. Substitui as fichas grátis de cadastro. (Plano.md, «Decisões», Bônus diário)
 
+### Nível, pontos e ranking
+- **Pontos:** 10 por bônus diário resgatado, 20 por partida terminada e mais 30 para quem vence. Valem as partidas online e com amigos; o treino não conta. (Lucas, 20/12/2026; código: `ACTIVITY_POINTS`)
+- **Nível:** todos começam no 1. Sobe 1 a cada 5 dias seguidos com o bônus resgatado e pelo menos uma partida terminada no mesmo dia, pelo calendário de Brasília. Pular um dia zera a sequência, e o nível nunca cai. (Lucas, 20/12/2026; código: `LEVEL_STREAK_DAYS`)
+- **Ranking:** geral, de todos os tempos, por pontos, só com contas ativas e cadastro completo. Empate divide a posição. O menu mostra só a posição da própria pessoa; a tela de nível lista os 50 primeiros, com apelido, foto e pontos. (Lucas, 20/12/2026)
+- Partida que acaba antes da primeira rodada não conta.
+
 ### Histórico
 - Cada partida guarda, por jogador, o saldo inicial, os pagamentos, os recebimentos, o déficit, o bônus de vitória, o resultado e o saldo final. O saldo final de quem foi eliminado é o do momento da eliminação. (Regras.md, «Histórico da partida»)
 
@@ -156,11 +162,10 @@ No app, a mesa se chama pelo valor do ponto ("1 ficha por ponto", com "Mín. 1.0
 - **Limites de uso:** cada IP pode fazer 120 chamadas por minuto à API e entrar em salas do jogo 30 vezes por minuto. (Código: `RATE_LIMIT_MAX` e `entryLimit`)
 - **Testes antes das lojas:** há autorização para testar compra e saque por Pix antes de publicar. (Plano.md, «Decisões», Saque)
 - **Lojas:** com saque, o app passa a ser jogo a dinheiro (Apple 5.3.3 e a política do Google para jogos com dinheiro). Publicar pede parecer jurídico, licença, CNPJ e as contas de desenvolvedor da empresa. (Plano.md, «Em aberto» e «Antes de publicar nas lojas»)
-- **Fora por enquanto:** som, vibração, chat, assistir partidas, grupo do WhatsApp, fichas por vídeo e ranking (o resultado das salas com amigos já é gravado). (Plano.md, «Decisões» e fatia 2)
+- **Fora por enquanto:** som, vibração, chat, assistir partidas, grupo do WhatsApp e fichas por vídeo. (Plano.md, «Decisões» e fatia 2)
 
 ## Em aberto
 
 - **Preço da ficha:** a decidir. A API usa R$ 1,00 por ficha como valor provisório (`CHIP_PRICE_CENTS`). (Plano.md, «Em aberto»)
 - **Penalidade para quem sai da partida:** a definir. (Regras.md, «Quem cai ou sai»)
-- **Pontuação do ranking:** a definir. (Plano.md, fatia 2, Ranking)
 - **Pix de verdade:** depende de escolher o provedor de pagamento. (Plano.md, «Próximas fatias», item 5)

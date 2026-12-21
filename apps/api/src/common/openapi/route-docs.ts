@@ -4,6 +4,7 @@ import type { ApiErrorCode } from "@pontinho/api-contract";
 export const TAGS = {
   profile: "Perfil",
   wallet: "Carteira",
+  progress: "Progresso",
   store: "Loja",
   matches: "Partidas",
   internal: "Interno (servidor do jogo)",

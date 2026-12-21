@@ -2,13 +2,13 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect, router } from "expo-router";
 import { useMatch } from "@/features/match/MatchProvider";
+import { ProgressCard } from "@/features/progress/ProgressCard";
 import { ChipBalance } from "@/features/wallet/BalanceCard";
 import { DailyBonus } from "@/features/wallet/DailyBonus";
 import { useDailyBonus } from "@/features/wallet/useDailyBonus";
 import { useWallet } from "@/features/wallet/useWallet";
 import { profileQueryOptions } from "@/shared/api/profile";
 import { Avatar } from "@/shared/ui/Avatar";
-import { CardTrio } from "@/shared/ui/CardTrio";
 import { Icon, type IconName } from "@/shared/ui/Icon";
 import { Logo } from "@/shared/ui/Logo";
 import { Notice } from "@/shared/ui/Notice";
@@ -21,7 +21,7 @@ export default function Menu() {
   const { room, error: matchError } = useMatch();
   const wallet = useWallet();
   const { data: profile } = useQuery(profileQueryOptions());
-  const dailyBonus = useDailyBonus();
+  const dailyBonus = useDailyBonus({ onClaimed: () => router.push("/check-in") });
   const error = matchError || dailyBonus.error;
 
   if (room) {
@@ -42,17 +42,15 @@ export default function Menu() {
       </View>
       {wallet.error !== "" && <Notice text={wallet.error} tone="danger" onRetry={wallet.retry} />}
       {error !== "" && <Notice text={error} tone="danger" />}
-      <DailyBonus available={wallet.dailyBonusAvailable} pending={dailyBonus.pending} onClaim={dailyBonus.claim} />
+      <ProgressCard onPress={() => router.push("/level")} />
+      {wallet.dailyBonusAvailable && <DailyBonus pending={dailyBonus.pending} onClaim={dailyBonus.claim} />}
       <Pressable onPress={() => router.push("/lobby")} accessibilityRole="button" style={({ pressed }) => [styles.online, pressed && styles.pressed]}>
-        <View style={styles.onlineCards}>
-          <CardTrio width={56} />
+        <View style={styles.onlineText}>
+          <Text style={styles.onlineTitle}>{home.play}</Text>
+          <Text style={styles.hint}>{home.playOnlineHint}</Text>
         </View>
-        <Text style={styles.onlineTitle}>{home.play}</Text>
-        <View style={styles.onlineRow}>
-          <Text style={styles.onlineHint}>{home.playOnlineHint}</Text>
-          <View style={styles.onlineArrow}>
-            <Icon name="forward" size={22} color={colors.onAction} />
-          </View>
+        <View style={styles.onlineArrow}>
+          <Icon name="forward" size={26} color={colors.onAction} />
         </View>
       </Pressable>
       <Pressable onPress={() => router.push("/training")} accessibilityRole="button" style={({ pressed }) => [styles.practice, pressed && styles.pressed]}>
@@ -67,7 +65,6 @@ export default function Menu() {
       </Pressable>
       <View accessibilityRole="menu" style={styles.list}>
         <ListRow icon="payments" title={home.payments} hint={home.paymentsHint} onPress={() => router.push("/payments")} />
-        <ListRow icon="stats" title={home.stats} hint={home.statsHint} onPress={() => router.push("/stats")} divided />
       </View>
       <View style={styles.smallButtons}>
         <SmallButton icon="book" title={home.manual} hint={home.manualHint} onPress={() => router.push("/manual")} />
@@ -77,9 +74,9 @@ export default function Menu() {
   );
 }
 
-function ListRow({ icon, title, hint, onPress, divided }: { icon: IconName; title: string; hint: string; onPress: () => void; divided?: boolean }) {
+function ListRow({ icon, title, hint, onPress }: { icon: IconName; title: string; hint: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.listRow, divided && styles.divided, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.listRow, pressed && styles.pressed]}>
       <Icon name={icon} size={22} color={colors.text} />
       <View style={styles.listText}>
         <Text style={styles.listTitle}>{title}</Text>
@@ -107,12 +104,10 @@ const styles = StyleSheet.create({
   officialName: { color: colors.muted, fontSize: 11, fontFamily: fonts.medium },
   player: { flexDirection: "row", alignItems: "center", gap: 10 },
   pressed: { opacity: 0.85 },
-  online: { height: 210, padding: 20, gap: 4, borderRadius: 24, overflow: "hidden", backgroundColor: colors.feltNight, backgroundImage: colors.feltCard, justifyContent: "flex-end" },
-  onlineCards: { position: "absolute", right: 36, top: 24 },
-  onlineTitle: { color: colors.onSelected, fontSize: 26, fontFamily: fonts.display },
-  onlineRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  onlineHint: { flex: 1, color: colors.feltText, fontSize: 14, fontFamily: fonts.regular },
-  onlineArrow: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.action, alignItems: "center", justifyContent: "center" },
+  online: { minHeight: 104, paddingVertical: 16, paddingHorizontal: 20, borderRadius: 24, borderWidth: 1.5, borderColor: colors.action, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 14 },
+  onlineText: { flex: 1, gap: 4 },
+  onlineTitle: { color: colors.text, fontSize: 24, fontFamily: fonts.display },
+  onlineArrow: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.action, alignItems: "center", justifyContent: "center" },
   practice: { height: 80, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 14 },
   practiceIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.option, alignItems: "center", justifyContent: "center" },
   practiceText: { flex: 1, gap: 3 },
@@ -120,7 +115,6 @@ const styles = StyleSheet.create({
   hint: { color: colors.muted, fontSize: 13, fontFamily: fonts.regular },
   list: { borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   listRow: { height: 66, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 14 },
-  divided: { borderTopWidth: 1, borderTopColor: colors.line },
   listText: { flex: 1, gap: 2 },
   listTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.semibold },
   smallButtons: { flexDirection: "row", gap: 12 },
