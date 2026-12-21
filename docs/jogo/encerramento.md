@@ -34,6 +34,7 @@ A API responde 200 com o histórico da partida: `status` `FINISHED`, `winnerId` 
 
 Do lado da API:
 
+- o bolo, a soma das entradas, vai para o vencedor, com ou sem bônus de vitória; sem vencedor, cada um recebe a sua entrada de volta;
 - o bônus de vitória, quando há, é 10 vezes o valor do ponto da mesa, creditado pela casa e registrado à parte;
 - todas as contas ficam livres para outra partida;
 - quem não foi eliminado tem o saldo final gravado; quem foi eliminado mantém o que foi gravado na eliminação.

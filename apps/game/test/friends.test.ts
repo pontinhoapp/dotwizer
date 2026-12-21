@@ -49,8 +49,9 @@ describe("PontinhoRoom with friends", () => {
     await room.waitForNextPatch();
 
     assert.strictEqual(room.state.phase, "playing");
-    assert.strictEqual(room.state.countdownDuration, 0);
+    assert.strictEqual(room.state.countdownSeconds, 0);
     assert.deepStrictEqual(api.startedMatches, []);
+    assert.strictEqual(room.state.pot, 0);
     assert.ok(api.playerEntries.every(({ table }) => table === undefined));
   });
 
@@ -166,7 +167,7 @@ describe("PontinhoRoom with friends", () => {
     clients[1].send("start");
     await flush();
     assert.strictEqual(room.state.phase, "waiting");
-    assert.strictEqual(room.state.countdownDuration, 0);
+    assert.strictEqual(room.state.countdownSeconds, 0);
 
     clients[0].send("start");
     await flush();

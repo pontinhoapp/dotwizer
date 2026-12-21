@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, Share, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MIN_PLAYERS } from "@pontinho/protocol";
@@ -12,18 +12,13 @@ import match from "@/messages/match.json";
 import { tableTitle } from "@/shared/format/tableTitle";
 import { useMatch } from "./MatchProvider";
 import { sendAction } from "./messaging";
-import { hasChips, isOffline, type GameState } from "./state";
-import { TurnTimer } from "./TurnTimer";
-
-const EXIT_LOCK_SECONDS = 30;
+import { isOffline, type GameState } from "./state";
 
 type Props = { state: GameState; onExit: () => void };
 
 export function WaitingRoom({ state, onExit }: Props) {
-  const [exitLockSeconds, setExitLockSeconds] = useState(hasChips(state) && !state.friends ? EXIT_LOCK_SECONDS : 0);
   const status = match.waiting.replace("{count}", String(state.order.length)).replace("{seats}", String(state.seats));
   const freeSeats = Array.from({ length: Math.max(state.seats - state.order.length, 0) }, (_, index) => index);
-  const exitTitle = exitLockSeconds > 0 ? match.exitIn.replace("{seconds}", String(exitLockSeconds)) : match.exit;
   const { room } = useMatch();
   const [linkCopied, setLinkCopied] = useState(false);
   const code = room?.roomId ?? "";
@@ -42,14 +37,6 @@ export function WaitingRoom({ state, onExit }: Props) {
     }
   }
 
-  useEffect(() => {
-    if (exitLockSeconds === 0) {
-      return;
-    }
-    const timer = setTimeout(() => setExitLockSeconds(exitLockSeconds - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [exitLockSeconds]);
-
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.center}>
@@ -67,11 +54,6 @@ export function WaitingRoom({ state, onExit }: Props) {
           <ActivityIndicator size="small" color={colors.action} />
           <Text style={styles.statusText}>{status}</Text>
         </View>
-        {state.countdownDuration > 0 && (
-          <View style={styles.countdown}>
-            <TurnTimer duration={state.countdownDuration} turnNumber={state.countdownNumber} />
-          </View>
-        )}
         <View style={styles.seats}>
           {state.order.map((sessionId) => {
             const player = state.players[sessionId];
@@ -95,7 +77,7 @@ export function WaitingRoom({ state, onExit }: Props) {
       <View style={styles.footer}>
         {state.friends && isOwner && <Button title={match.start} onPress={() => room && sendAction(room, "start")} disabled={state.order.length < MIN_PLAYERS} />}
         {state.friends && !isOwner && <Text style={styles.waitingOwner}>{match.waitingOwner}</Text>}
-        <Button title={exitTitle} onPress={onExit} variant="secondary" disabled={exitLockSeconds > 0} />
+        <Button title={match.exit} onPress={onExit} variant="secondary" />
       </View>
     </SafeAreaView>
   );
@@ -107,7 +89,6 @@ const styles = StyleSheet.create({
   table: { color: colors.feltText, fontSize: 13, fontFamily: fonts.semibold },
   status: { flexDirection: "row", alignItems: "center", gap: 10 },
   statusText: { color: colors.text, fontSize: 18, fontFamily: fonts.semibold },
-  countdown: { width: 220 },
   invite: { alignSelf: "stretch", alignItems: "center", gap: 12 },
   code: { color: colors.text, fontSize: 22, fontFamily: fonts.display, letterSpacing: 2 },
   pix: { color: colors.feltText, fontSize: 14, fontFamily: fonts.semibold, textAlign: "center" },

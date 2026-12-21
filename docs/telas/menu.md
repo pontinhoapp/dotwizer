@@ -31,11 +31,12 @@ Código: `apps/mobile/src/app/index.tsx`, com `useWallet`, `useDailyBonus`, `Chi
 | Foto, no topo | [perfil](perfil.md) (`/profile`), onde ficam o Sair, Estatísticas e Configurações |
 | Informações pessoais, dentro do Perfil | Dados da conta, contato e endereço (`/personal-info`) |
 | Estatísticas, dentro do Perfil | [Estatísticas](estatisticas.md) (`/stats`) |
+| Extrato, dentro do Perfil | [Extrato](extrato.md) (`/statement`) |
 | Configurações, dentro do Perfil | Aparência, Segurança (`/security`, com "Alterar senha") e Notificações (`/settings`) |
 | Manual DotWizer | [manual](manual.md) (`/manual`), o tutorial das regras |
 | Ajuda | Suporte por e-mail (`/help`): o endereço pontinho.app@gmail.com, "Enviar e-mail", que abre o app de e-mail, e "Copiar e-mail" |
 
-Com uma sala aberta (`room` do `MatchProvider`), o menu manda direto para a mesa.
+Com uma sala aberta, o menu manda direto para a mesa ou, na espera, para a lista de mesas. Se a conta tem um lugar guardado no servidor (`GET /seat`), o app volta sozinho para ele ou mostra "Você tem uma partida em andamento", com "Voltar à partida". (Lucas, 21/12/2026)
 
 ## Erros
 

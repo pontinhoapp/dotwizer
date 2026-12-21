@@ -11,6 +11,7 @@ import { Measured } from "./Measured";
 import { cardText } from "./state";
 
 const CARD_WIDTH = 50;
+export const PILES_WIDTH = CARD_WIDTH * CARD_RATIO + 8;
 const FLIPPED_WIDTH = 44;
 const FLIPPED_OVERHANG = 30;
 const STOCK_HEIGHT = CARD_WIDTH + 6;
@@ -23,6 +24,8 @@ type Props = {
   flipped?: CardView;
   lifeJokers?: string;
   discardTop?: CardView;
+  landing: boolean;
+  covered?: CardView;
   highlightDiscard: boolean;
   onStockPress: () => void;
   onDiscardPress: () => void;
@@ -36,8 +39,9 @@ function tiltFor(id: string, layer: number) {
   return (seed % 9) - 4;
 }
 
-export function Piles({ flipped, lifeJokers, discardTop, highlightDiscard, onStockPress, onDiscardPress, onDiscardMeasure, onDiscardView, onStockMeasure }: Props) {
+export function Piles({ flipped, lifeJokers, discardTop, landing, covered, highlightDiscard, onStockPress, onDiscardPress, onDiscardMeasure, onDiscardView, onStockMeasure }: Props) {
   const pulse = useSharedValue(0);
+  const settled = landing ? covered : discardTop;
 
   useEffect(() => {
     pulse.set(highlightDiscard ? withRepeat(withTiming(1, { duration: PULSE_MS }), -1, true) : withTiming(0, { duration: 150 }));
@@ -73,14 +77,24 @@ export function Piles({ flipped, lifeJokers, discardTop, highlightDiscard, onSto
 
       <Pressable onPress={onDiscardPress}>
         <Measured onMeasure={onDiscardMeasure} onView={onDiscardView} style={styles.discard}>
-          {discardTop && (
+          {settled ? (
             <>
-              <View style={[styles.under, { transform: [{ rotate: `${tiltFor(discardTop.id, 1)}deg` }] }]} />
-              <View style={[styles.under, { transform: [{ rotate: `${tiltFor(discardTop.id, 2)}deg` }] }]} />
-              <Card card={discardTop} width={CARD_WIDTH} />
+              <View style={[styles.under, { transform: [{ rotate: `${tiltFor(settled.id, 1)}deg` }] }]} />
+              <View style={[styles.under, { transform: [{ rotate: `${tiltFor(settled.id, 2)}deg` }] }]} />
             </>
+          ) : (
+            <View style={styles.empty} />
           )}
-          {!discardTop && <View style={styles.empty} />}
+          {covered && landing && (
+            <View key={covered.id} style={styles.top}>
+              <Card card={covered} width={CARD_WIDTH} />
+            </View>
+          )}
+          {discardTop && (
+            <View key={discardTop.id} style={[styles.top, landing && styles.waiting]}>
+              <Card card={discardTop} width={CARD_WIDTH} />
+            </View>
+          )}
           <Animated.View pointerEvents="none" style={[styles.pulse, pulseStyle]} />
         </Measured>
       </Pressable>
@@ -89,7 +103,7 @@ export function Piles({ flipped, lifeJokers, discardTop, highlightDiscard, onSto
 }
 
 const styles = StyleSheet.create({
-  piles: { alignItems: "center", gap: 4, width: CARD_WIDTH * CARD_RATIO + 8 },
+  piles: { alignItems: "center", gap: 4, width: PILES_WIDTH },
   pilesWithFlipped: { paddingTop: -FLIPPED_TOP },
   stock: { width: CARD_WIDTH * CARD_RATIO, height: STOCK_HEIGHT, transform: [{ rotate: "90deg" }], alignItems: "center", justifyContent: "center" },
   stockLayer: { position: "absolute" },
@@ -97,6 +111,8 @@ const styles = StyleSheet.create({
   seal: { marginHorizontal: -SEAL_OVERFLOW, height: 22, paddingHorizontal: 8, borderRadius: 11, borderWidth: 1, borderColor: colors.action, backgroundColor: colors.night, flexDirection: "row", alignItems: "center", gap: 4 },
   sealText: { color: colors.onSelected, fontSize: 11.5, fontFamily: fonts.display },
   discard: { width: CARD_WIDTH, height: CARD_WIDTH * CARD_RATIO, marginTop: 4 },
+  top: { position: "absolute", left: 0, top: 0 },
+  waiting: { opacity: 0 },
   under: { position: "absolute", width: CARD_WIDTH, height: CARD_WIDTH * CARD_RATIO, borderRadius: CARD_WIDTH * 0.1, backgroundColor: "#F4F1EA", borderWidth: 1, borderColor: "#9A9A9A" },
   empty: { width: CARD_WIDTH, height: CARD_WIDTH * CARD_RATIO, borderRadius: 5, borderWidth: 1, borderColor: "#3A6A4E", borderStyle: "dashed" },
   pulse: { ...StyleSheet.absoluteFill, borderRadius: CARD_WIDTH * 0.1, borderWidth: 3, borderColor: colors.action, margin: -4 },

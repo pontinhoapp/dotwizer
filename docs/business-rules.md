@@ -2,7 +2,7 @@
 
 As regras do DotWizer num lugar só, conferidas em 13/11/2026. Cada regra traz a fonte entre parênteses. Regras.md e Plano.md ficam no Obsidian, em `dotwize/`. "Código" quer dizer que a regra está implementada, mas nenhuma decisão escrita a cobre.
 
-O detalhe de cada tela e de cada caso de uso do jogo, com chamadas e erros, fica em [`telas`](telas) e [`jogo`](jogo). O que está em aberto fica no fim.
+O detalhe de cada tela e de cada caso de uso do jogo, com chamadas e erros, fica em [`telas`](telas) e [`jogo`](jogo). O que está em aberto fica em [PENDENTE.md](PENDENTE.md).
 
 ## Conta e cadastro
 
@@ -35,7 +35,7 @@ O detalhe de cada tela e de cada caso de uso do jogo, com chamadas e erros, fica
 ## Tipos de partida
 
 ### Mesas
-Existem 7 mesas, cada uma com um saldo mínimo e um valor do ponto. O saldo mínimo é só requisito para entrar: nada é descontado na entrada. (Regras.md, «Mesas e saldo mínimo»)
+Existem 7 mesas, cada uma com um saldo mínimo e um valor do ponto. O saldo mínimo é requisito para sentar. (Regras.md, «Mesas e saldo mínimo») Quando a partida começa, cada jogador paga a entrada. (Lucas, 21/12/2026)
 
 | Mesa | Saldo mínimo | Valor do ponto |
 |---|---|---|
@@ -47,13 +47,13 @@ Existem 7 mesas, cada uma com um saldo mínimo e um valor do ponto. O saldo mín
 | 6 | 100.000 | 100 |
 | 7 | 200.000 | 200 |
 
-No app, a mesa se chama pelo valor do ponto ("1 ficha por ponto", com "Mín. 1.000 fichas" embaixo), sem número nem a palavra aposta. (Cliente, 09/11/2026; Lucas, 10/11/2026)
+No app, a mesa se chama pelo mínimo dela ("1.000 pontos", com "Mín. 1.000 fichas" embaixo), sem número nem a palavra aposta. O valor do ponto não aparece no nome, porque confundia. (Cliente, 09/11/2026; Lucas, 10/11/2026 e 20/12/2026)
 
 ### Online
 - Vale fichas da carteira, numa das 7 mesas, com 4 lugares. Usa só o coringão. (Regras.md, «Tipos de partida»)
-- A partida começa quando a mesa enche ou, com 3 pessoas sentadas, depois de uma contagem de 10 s. A contagem para se a mesa cair para 2. (Regras.md, «Tipos de partida»)
+- Com 3 pessoas sentadas começa uma contagem de 10 s, e ao fim dela a partida começa. Se a 4ª pessoa senta, os 10 s recomeçam. A contagem para se a mesa cair para 2. (Regras.md, «Tipos de partida»; Lucas, 20/12/2026)
 - A lista de mesas mostra quem espera em cada uma, com apelido e foto, nunca o nome completo, e se atualiza sozinha a cada 5 s. (Plano.md, «Decisões», Partida online; Lucas, 10/11/2026)
-- Ao tocar numa mesa, o app pede confirmação. Depois de entrar, o Sair fica bloqueado nos primeiros 30 s e libera até a partida começar. O bloqueio é só no app: fechar o app ainda tira a pessoa da mesa. (Cliente, 09/11/2026; Lucas, 10/11/2026)
+- Ao tocar numa mesa, o app pede confirmação, e a pessoa espera na própria lista de mesas. Nos primeiros 30 s ela não pode sair: recarregar a página ou fechar o app não tira da mesa nem zera a contagem. Depois dos 30 s, ou durante os 10 s antes da partida, o Sair fica liberado. Quem perde a conexão depois dos 30 s tem 10 s para voltar. (Cliente, 09/11/2026; Lucas, 10/11/2026 e 20/12/2026)
 - Se duas pessoas tentam o último lugar, a segunda abre outra sala na mesma mesa. (Lucas, 04/11/2026)
 
 ### Treino com robôs
@@ -70,6 +70,7 @@ No app, a mesa se chama pelo valor do ponto ("1 ficha por ponto", com "Mín. 1.0
 - **Acerto por Pix:** só para contas com a flag `pix_settlement` ligada no banco. Quem cria a sala digita os reais por ponto. Todos precisam da flag: quem entra sem ela faz a sala perder o Pix, e quem tem a flag sem chave Pix cadastrada não entra. No fim, o app mostra quem paga quanto a quem, com o menor número de Pix, cada um com o Pix Copia e Cola e o QR na chave CPF de quem recebe. Nenhum dinheiro passa pelo app. (Lucas, 13/11/2026)
 
 ### Uma partida por vez
+- Quem perde a conexão ou recarrega a página volta ao jogo ativo: o app pergunta ao servidor do jogo se a conta tem um lugar, em qualquer aparelho. (Lucas, 21/12/2026)
 - Uma conta ocupa um lugar só. Enquanto a partida de alguém não acaba, essa pessoa não entra em outra, nem no treino; ao tentar, o app oferece voltar à partida em andamento. Quem foi eliminado fica livre. (Regras.md, «Quem cai ou sai»; Plano.md, «Feito»)
 
 ## Regras do jogo
@@ -135,6 +136,12 @@ No app, a mesa se chama pelo valor do ponto ("1 ficha por ponto", com "Mín. 1.0
 - Ninguém é eliminado por chegar a zero fichas. Quem deve mais do que tem paga só o que tem, e o resto vira déficit naquela partida, abatido dos ganhos dele mais tarde, na mesma partida. O valor abatido fica com a casa. (Regras.md, «Saldo zerado e déficit»)
 - A carteira nunca fica negativa, e nenhuma dívida passa para a próxima partida. (Regras.md, «Saldo zerado e déficit» e «Histórico da partida»)
 
+### Entrada e bolo
+- Na partida online, cada jogador paga 10% do mínimo da mesa quando a partida começa: 100 na mesa de 1.000, e a mesa mostra 900. Paga uma vez só, mesmo voltando depois de passar de 100. (Lucas, 21/12/2026; código: `tableAnte`)
+- O vencedor da partida leva o total das entradas, também quando vence porque os outros saíram. Quem saiu ou foi eliminado perde a entrada.
+- Partida sem vencedor devolve a entrada a todos.
+- Treino e sala com amigos não têm entrada.
+
 ### Bônus
 - **Vitória:** o vencedor recebe da casa 10 vezes o valor do ponto da mesa, registrado à parte. Não há bônus quando ele vence porque os outros saíram, quando está fora da partida, nem quando a partida cai por falha nossa. (Regras.md, «Bônus de vitória»)
 - **Diário:** 100 fichas, uma vez por dia do calendário de Brasília, com resgate manual. Substitui as fichas grátis de cadastro. (Plano.md, «Decisões», Bônus diário)
@@ -151,7 +158,7 @@ No app, a mesa se chama pelo valor do ponto ("1 ficha por ponto", com "Mín. 1.0
 ## Pagamentos
 
 - **Compra:** só por Pix, sem cartão por enquanto. (Plano.md, «Decisões», Compra de fichas)
-- O app mostra o QR Code e o Pix Copia e Cola, e a compra confirma sozinha quando o pagamento cai. Até existir o provedor real, o Pix é simulado: a compra fica pendente e é aprovada 5 s depois, sem cobrar nada. (Cliente, 11/11/2026; Lucas, 11/11/2026)
+- O app mostra o QR Code e o Pix Copia e Cola, e a compra confirma sozinha quando o pagamento cai. Até existir o provedor real, a compra é simulada: ao tocar em Comprar, as fichas entram na hora, sem QR Code e sem cobrar nada. (Cliente, 11/11/2026; Lucas, 11/11/2026 e 20/12/2026)
 - Cada compra vai de 1.000 a 200.000 fichas. (Código: `CHIP_PURCHASE_MINIMUM` e `MAX_CHIPS_PER_PURCHASE`)
 - **Saque:** por Pix, só para chave do tipo CPF, preenchida com o CPF do cadastro. Cadastrar a chave vale como aceite. O pedido de saque ainda não existe. (Plano.md, «Decisões», Saque, e fatia 2)
 - **Dados bancários:** banco, agência, conta com dígito e tipo (corrente ou poupança), sempre numa conta no CPF do jogador. O banco vem de uma lista curta, com "Outro banco". (Cliente, 11/11/2026; Lucas, 12/11/2026)
@@ -163,9 +170,3 @@ No app, a mesa se chama pelo valor do ponto ("1 ficha por ponto", com "Mín. 1.0
 - **Testes antes das lojas:** há autorização para testar compra e saque por Pix antes de publicar. (Plano.md, «Decisões», Saque)
 - **Lojas:** com saque, o app passa a ser jogo a dinheiro (Apple 5.3.3 e a política do Google para jogos com dinheiro). Publicar pede parecer jurídico, licença, CNPJ e as contas de desenvolvedor da empresa. (Plano.md, «Em aberto» e «Antes de publicar nas lojas»)
 - **Fora por enquanto:** som, vibração, chat, assistir partidas, grupo do WhatsApp e fichas por vídeo. (Plano.md, «Decisões» e fatia 2)
-
-## Em aberto
-
-- **Preço da ficha:** a decidir. A API usa R$ 1,00 por ficha como valor provisório (`CHIP_PRICE_CENTS`). (Plano.md, «Em aberto»)
-- **Penalidade para quem sai da partida:** a definir. (Regras.md, «Quem cai ou sai»)
-- **Pix de verdade:** depende de escolher o provedor de pagamento. (Plano.md, «Próximas fatias», item 5)

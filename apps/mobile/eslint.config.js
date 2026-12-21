@@ -27,6 +27,7 @@ module.exports = defineConfig([
             { target: "./src/features/match", from: "./src/features", except: ["./match"], message: FEATURE_ALONE },
             { target: "./src/features/profile", from: "./src/features", except: ["./profile"], message: FEATURE_ALONE },
             { target: "./src/features/progress", from: "./src/features", except: ["./progress"], message: FEATURE_ALONE },
+            { target: "./src/features/statement", from: "./src/features", except: ["./statement"], message: FEATURE_ALONE },
             { target: "./src/features/stats", from: "./src/features", except: ["./stats"], message: FEATURE_ALONE },
             { target: "./src/features/store", from: "./src/features", except: ["./store"], message: FEATURE_ALONE },
             { target: "./src/features/wallet", from: "./src/features", except: ["./wallet"], message: FEATURE_ALONE },

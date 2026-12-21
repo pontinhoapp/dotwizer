@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
-import { Redirect, router } from "expo-router";
+import { Redirect, router, useFocusEffect } from "expo-router";
 import { useMatch } from "@/features/match/MatchProvider";
+import { useSeat } from "@/features/match/useSeat";
 import { ProgressCard } from "@/features/progress/ProgressCard";
 import { ChipBalance } from "@/features/wallet/BalanceCard";
 import { DailyBonus } from "@/features/wallet/DailyBonus";
@@ -9,6 +10,7 @@ import { useDailyBonus } from "@/features/wallet/useDailyBonus";
 import { useWallet } from "@/features/wallet/useWallet";
 import { profileQueryOptions } from "@/shared/api/profile";
 import { Avatar } from "@/shared/ui/Avatar";
+import { Button } from "@/shared/ui/Button";
 import { Icon, type IconName } from "@/shared/ui/Icon";
 import { Logo } from "@/shared/ui/Logo";
 import { Notice } from "@/shared/ui/Notice";
@@ -16,16 +18,23 @@ import { Screen } from "@/shared/ui/Screen";
 import { colors } from "@/shared/theme/colors";
 import { fonts } from "@/shared/theme/fonts";
 import home from "@/messages/home.json";
+import lobby from "@/messages/lobby.json";
 
 export default function Menu() {
-  const { room, error: matchError } = useMatch();
+  const { error: matchError, openMatch, connecting, resume, checkSeat } = useMatch();
+  const { inMatch, seat } = useSeat();
   const wallet = useWallet();
   const { data: profile } = useQuery(profileQueryOptions());
   const dailyBonus = useDailyBonus({ onClaimed: () => router.push("/check-in") });
   const error = matchError || dailyBonus.error;
 
-  if (room) {
+  useFocusEffect(checkSeat);
+
+  if (inMatch) {
     return <Redirect href="/match" />;
+  }
+  if (seat) {
+    return <Redirect href="/lobby" />;
   }
 
   return (
@@ -42,6 +51,13 @@ export default function Menu() {
       </View>
       {wallet.error !== "" && <Notice text={wallet.error} tone="danger" onRetry={wallet.retry} />}
       {error !== "" && <Notice text={error} tone="danger" />}
+      {openMatch && (
+        <View accessibilityRole="alert" style={styles.openMatch}>
+          <Text style={styles.openMatchTitle}>{lobby.openMatch}</Text>
+          <Text style={styles.hint}>{home.openMatchHint}</Text>
+          <Button title={connecting ? lobby.connecting : lobby.resumeMatch} onPress={resume} loading={connecting} />
+        </View>
+      )}
       <ProgressCard onPress={() => router.push("/level")} />
       {wallet.dailyBonusAvailable && <DailyBonus pending={dailyBonus.pending} onClaim={dailyBonus.claim} />}
       <Pressable onPress={() => router.push("/lobby")} accessibilityRole="button" style={({ pressed }) => [styles.online, pressed && styles.pressed]}>
@@ -108,6 +124,8 @@ const styles = StyleSheet.create({
   onlineText: { flex: 1, gap: 4 },
   onlineTitle: { color: colors.text, fontSize: 24, fontFamily: fonts.display },
   onlineArrow: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.action, alignItems: "center", justifyContent: "center" },
+  openMatch: { padding: 16, gap: 10, borderRadius: 20, borderWidth: 1.5, borderColor: colors.action, backgroundColor: colors.successSurface },
+  openMatchTitle: { color: colors.text, fontSize: 17, fontFamily: fonts.display },
   practice: { height: 80, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 14 },
   practiceIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.option, alignItems: "center", justifyContent: "center" },
   practiceText: { flex: 1, gap: 3 },

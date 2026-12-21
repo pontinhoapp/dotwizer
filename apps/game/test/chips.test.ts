@@ -11,7 +11,8 @@ describe("PontinhoRoom chips", () => {
     assert.deepStrictEqual(api.startedMatches, [{ table: 1, playerIds: ["user-Lucas", "user-Ana", "user-Bruno"] }]);
     assert.strictEqual(room.state.matchId, "match-1");
     assert.strictEqual(room.state.pointValue, 1);
-    assert.deepStrictEqual(clients.map((client) => playerOf(room, client.sessionId).chipsBalance), [100_000, 100_000, 100_000]);
+    assert.deepStrictEqual(clients.map((client) => playerOf(room, client.sessionId).chipsBalance), [99_900, 99_900, 99_900]);
+    assert.strictEqual(room.state.pot, 300);
   });
 
   it("does not touch the chips API in a practice match", async () => {
@@ -58,9 +59,9 @@ describe("PontinhoRoom chips", () => {
       return { chipsResult, roundChips, chipsDeficit, chipsBalance };
     });
     assert.deepStrictEqual(chips, [
-      { chipsResult: 22, roundChips: 22, chipsDeficit: 0, chipsBalance: 100_022 },
-      { chipsResult: -10, roundChips: -10, chipsDeficit: 0, chipsBalance: 99_990 },
-      { chipsResult: -12, roundChips: -12, chipsDeficit: 0, chipsBalance: 99_988 },
+      { chipsResult: -78, roundChips: 22, chipsDeficit: 0, chipsBalance: 99_922 },
+      { chipsResult: -110, roundChips: -10, chipsDeficit: 0, chipsBalance: 99_890 },
+      { chipsResult: -112, roundChips: -12, chipsDeficit: 0, chipsBalance: 99_888 },
     ]);
   });
 
@@ -128,7 +129,7 @@ describe("PontinhoRoom chips", () => {
     const options = { table: 2, bots: false };
     const room = await createRoom(options);
     const lucas = await connect(room, "Lucas", options);
-    api.setBalance("Lucas", 20);
+    api.setBalance("Lucas", 520);
     const ana = await connect(room, "Ana", options);
     const bruno = await connect(room, "Bruno", options);
     advance(room, 10_000);
@@ -145,9 +146,9 @@ describe("PontinhoRoom chips", () => {
     const broke = playerOf(room, lucas.sessionId);
     assert.deepStrictEqual(
       { chipsResult: broke.chipsResult, roundChips: broke.roundChips, chipsDeficit: broke.chipsDeficit, chipsBalance: broke.chipsBalance },
-      { chipsResult: -20, roundChips: -20, chipsDeficit: 30, chipsBalance: 0 },
+      { chipsResult: -520, roundChips: -20, chipsDeficit: 30, chipsBalance: 0 },
     );
-    assert.strictEqual(playerOf(room, ana.sessionId).chipsResult, 80);
+    assert.strictEqual(playerOf(room, ana.sessionId).chipsResult, -420);
   });
 
   it("ends the match and disconnects everybody when the chips match cannot be opened", async () => {

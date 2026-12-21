@@ -1,5 +1,5 @@
 import type { EliminatePlayerResponse, MatchHistoryResponse, PingResponse, PlayerEntryBody, PlayerEntryResponse, RecordFriendsMatchResponse, RegisterRoundResponse, StartMatchBody, StartMatchResponse } from "@pontinho/api-contract";
-import { CHIP_TABLES, settleRound, type MatchFinance } from "@pontinho/rules";
+import { CHIP_TABLES, settleRound, tableAnte, type MatchFinance } from "@pontinho/rules";
 import { API_ERROR_STATUS } from "@pontinho/api-contract";
 import { GameApiError, type EliminatePlayerInput, type FinishMatchInput, type GameApi, type GameApiErrorCode, type RecordFriendsMatchInput, type RegisterRoundInput } from "../../src/gameApi/GameApi.js";
 
@@ -125,13 +125,15 @@ export class FakeGameApi implements GameApi {
     if (!chipTable) {
       throw new GameApiError({ status: 422, code: "tableNotFound", call: "startMatch" });
     }
-    const finances = body.playerIds.map((userId) => ({ playerId: userId, startBalance: this.balanceOf(userId), result: 0, deficit: 0 }));
+    const ante = tableAnte(chipTable);
+    const finances = body.playerIds.map((userId) => ({ playerId: userId, startBalance: this.balanceOf(userId), result: -ante, deficit: 0 }));
     const match: FakeMatch = { id: `match-${this.matches.size + 1}`, table: chipTable.id, pointValue: chipTable.pointValue, finances, lastRound: 0 };
     this.matches.set(match.id, match);
     return {
       matchId: match.id,
       table: match.table,
       pointValue: match.pointValue,
+      ante,
       players: finances.map(({ playerId, startBalance }) => ({ userId: playerId, startBalance })),
     };
   }
@@ -185,6 +187,8 @@ export class FakeGameApi implements GameApi {
         deficitCleared: 0,
         deficit,
         winBonus: 0,
+        ante: 0,
+        pot: 0,
         result,
         finalBalance: startBalance + result,
       })),

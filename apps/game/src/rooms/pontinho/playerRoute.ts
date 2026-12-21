@@ -1,0 +1,34 @@
+import type { Request, Response } from "express";
+import { matchMaker, ServerError } from "colyseus";
+import { JOIN_REFUSALS } from "@pontinho/protocol";
+import type { GameApi } from "../../gameApi/GameApi.js";
+import { CLIENT_IP_HEADER, type EntryLimit } from "./entryLimit.js";
+import { enter } from "./playerAuth.js";
+
+const BEARER_PATTERN = /^Bearer (.+)$/i;
+
+type PlayerRouteInput = { gameApi: GameApi; limit: EntryLimit; answer: (userId: string) => Promise<object> };
+
+export function playerRoute({ gameApi, limit, answer }: PlayerRouteInput) {
+  return async (request: Request, response: Response) => {
+    response.set({ ...matchMaker.controller.DEFAULT_CORS_HEADERS, "Access-Control-Allow-Origin": request.headers.origin ?? "*" });
+    if (request.method === "OPTIONS") {
+      response.sendStatus(204);
+      return;
+    }
+    const token = request.headers.authorization?.match(BEARER_PATTERN)?.[1];
+    if (!token) {
+      response.status(JOIN_REFUSALS.invalidToken.code).json({ code: JOIN_REFUSALS.invalidToken.message });
+      return;
+    }
+    try {
+      const { userId } = await enter(gameApi, token, undefined, request.get(CLIENT_IP_HEADER) ?? request.ip ?? "", limit);
+      response.json(await answer(userId));
+    } catch (error) {
+      if (!(error instanceof ServerError)) {
+        throw error;
+      }
+      response.status(error.code).json({ code: error.message });
+    }
+  };
+}

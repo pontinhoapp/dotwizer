@@ -22,9 +22,11 @@ function paidAndReceived(player: MatchPlayerSummary) {
 function statsOf(player: MatchPlayerSummary) {
   return [
     { label: match.history.startBalance, value: formatChips(player.startBalance) },
+    { label: match.history.ante, value: formatChips(player.ante) },
     { label: match.history.paid, value: formatChips(player.paid) },
     { label: match.history.received, value: formatChips(player.received) },
     { label: match.history.deficit, value: formatChips(player.deficit) },
+    { label: match.history.pot, value: formatChips(player.pot) },
     { label: match.history.winBonus, value: formatChips(player.winBonus) },
     { label: match.history.finalBalance, value: finalBalanceOf(player) },
   ];
@@ -49,9 +51,11 @@ export function MatchHistory({ matchId, userId, polling }: Props) {
 
   const mine = history.players.find((player) => player.userId === userId);
   const others = history.players.filter((player) => player !== mine);
+  const potWinner = history.players.find((player) => player.pot > 0);
 
   return (
     <View style={styles.history}>
+      {potWinner && <Notice text={match.potWinner.replace("{name}", potWinner.nickname ?? "").replace("{chips}", formatChips(potWinner.pot))} tone="success" />}
       {mine && (
         <View style={styles.mine}>
           <View style={styles.row}>

@@ -1,8 +1,7 @@
 {
   "seats": "Jogadores na mesa",
   "minimumBalance": "Mín. {value} fichas",
-  "pointValue": "{value} fichas por ponto",
-  "pointValueOne": "1 ficha por ponto",
+  "tablePoints": "{value} pontos",
   "trainingHint": "Treino: sem fichas",
   "cards": "Cartas",
   "connecting": "Conectando…",
@@ -13,8 +12,7 @@
   "cardStyles": {
     "jumbo": "Jumbo",
     "zodiac": "Zodíaco",
-    "cartoon": "Cartoon",
-    "neon": "Neon"
+    "cartoon": "Cartoon"
   },
   "trainingTitle": "Ajuste da partida",
   "joker": "Coringa",
@@ -27,7 +25,10 @@
   "emptyTable": "vazia",
   "seated": "{count} de {seats}",
   "enterTitle": "Entrar na mesa de {table}?",
-  "enterMessage": "Depois de entrar, você só pode sair após 30 segundos, se a partida não tiver começado.",
+  "enterMessage": "A entrada é de {ante} fichas, e quem vencer a partida leva o total. Você espera aqui na lista. O botão Sair libera depois de 30 segundos. Com 3 na mesa, a partida começa em 10 segundos.",
+  "waitSeconds": "{seconds} s",
+  "leaveTable": "Sair",
+  "startsIn": "Começa em {seconds} s",
   "enter": "Entrar",
   "cancel": "Cancelar",
   "playWithFriends": "Jogar com amigos",

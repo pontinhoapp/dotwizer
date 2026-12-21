@@ -7,7 +7,7 @@ const STORAGE_KEY = "pontinho.cardStyle";
 const QUERY_KEY = ["cardStyle"];
 const DEFAULT_CARD_STYLE: CardStyleName = "jumbo";
 
-async function loadCardStyle(): Promise<CardStyleName> {
+export async function loadCardStyle(): Promise<CardStyleName> {
   const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
   const known = CARD_STYLES.find((cardStyle) => cardStyle === stored);
   return known ?? DEFAULT_CARD_STYLE;

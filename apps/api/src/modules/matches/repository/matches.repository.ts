@@ -30,7 +30,7 @@ export type MatchPlayerRecord = MatchRecord["players"][number];
 interface CreateInput {
   tableId: number;
   pointValue: number;
-  players: { userId: string; startBalance: number }[];
+  players: { userId: string; startBalance: number; result: number }[];
 }
 
 interface MatchIdInput {
@@ -55,7 +55,7 @@ interface EliminateInput extends MatchIdInput {
 interface FinishInput extends MatchIdInput {
   winnerId: string | null;
   finishedAt: Date;
-  players: { userId: string; winBonus: number; finalBalance?: number }[];
+  players: { userId: string; result: number; winBonus: number; finalBalance?: number }[];
 }
 
 export class MatchesRepository {
@@ -119,10 +119,10 @@ export class MatchesRepository {
   }
 
   async finish({ matchId, winnerId, finishedAt, players }: FinishInput): Promise<void> {
-    for (const { userId, winBonus, finalBalance } of players) {
+    for (const { userId, result, winBonus, finalBalance } of players) {
       await this.client.matchPlayer.update({
         where: { matchId_userId: { matchId, userId } },
-        data: { winBonus, finalBalance },
+        data: { result, winBonus, finalBalance },
       });
     }
     await this.client.match.update({

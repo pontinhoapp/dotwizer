@@ -44,9 +44,10 @@ export const startMatchResponseSchema = z.object({
   matchId: matchIdSchema,
   table: z.number().int().describe("Número da mesa."),
   pointValue: z.number().int().describe("Fichas por ponto da mesa."),
+  ante: chipsSchema.describe("Entrada já descontada de cada jogador: 10% do mínimo da mesa."),
   players: z
-    .array(z.object({ userId: userIdSchema, startBalance: chipsSchema.describe("Saldo ao começar a partida.") }))
-    .describe("Jogadores com o saldo inicial. Nada é descontado ao começar."),
+    .array(z.object({ userId: userIdSchema, startBalance: chipsSchema.describe("Saldo antes da entrada.") }))
+    .describe("Jogadores com o saldo inicial."),
 });
 export type StartMatchResponse = z.infer<typeof startMatchResponseSchema>;
 

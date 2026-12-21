@@ -5,6 +5,7 @@ export * from "./profile.ts";
 export * from "./wallet.ts";
 export * from "./progress.ts";
 export * from "./stats.ts";
+export * from "./statement.ts";
 export * from "./store.ts";
 export * from "./matches.ts";
 export * from "./internal.ts";

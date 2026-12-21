@@ -1,6 +1,8 @@
 import { brasiliaDay, DAILY_BONUS } from "@pontinho/rules";
 import type {
   DailyBonusResponse,
+  StatementQuery,
+  StatementResponse,
   WalletEntriesQuery,
   WalletEntriesResponse,
   WalletEntryResponse,
@@ -8,6 +10,7 @@ import type {
 } from "@pontinho/api-contract";
 import { ApiError } from "../../common/errors/api-error.ts";
 import { HOUSE_ACCOUNT, userAccount } from "./accounts.ts";
+import { buildStatement } from "./statement.ts";
 import type { WalletEntryRecord, WalletRepository } from "./repository/wallet.repository.ts";
 
 interface WalletServiceInput {
@@ -21,10 +24,14 @@ interface UserInput {
 
 interface ListEntriesInput extends UserInput, Pick<WalletEntriesQuery, "limit" | "cursor"> {}
 
+interface GetStatementInput extends UserInput, StatementQuery {}
+
 interface ToEntryResponseInput {
   entry: WalletEntryRecord;
   account: string;
 }
+
+const STATEMENT_DAYS = 7;
 
 function toEntryResponse({ entry, account }: ToEntryResponseInput): WalletEntryResponse {
   const paidByUser = entry.fromAccount === account;
@@ -85,6 +92,15 @@ export class WalletService {
       entries: page.map((entry) => toEntryResponse({ entry, account })),
       nextCursor: hasMore ? page[page.length - 1].id : null,
     };
+  }
+
+  async getStatement({ userId, before }: GetStatementInput): Promise<StatementResponse> {
+    const account = userAccount({ userId });
+    const active = await this.walletRepository.listActiveDays({ account, before, limit: STATEMENT_DAYS + 1 });
+    const days = active.slice(0, STATEMENT_DAYS);
+    const entries = await this.walletRepository.listByDays({ account, days });
+    const hasMore = active.length > STATEMENT_DAYS;
+    return { days: buildStatement({ entries, account }), nextBefore: hasMore ? days[days.length - 1] : null };
   }
 
   private dailyBonusKey({ userId }: UserInput): string {

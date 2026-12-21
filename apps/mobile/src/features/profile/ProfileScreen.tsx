@@ -16,6 +16,7 @@ import { fonts } from "@/shared/theme/fonts";
 import home from "@/messages/home.json";
 import lobby from "@/messages/lobby.json";
 import profileMessages from "@/messages/profile.json";
+import statement from "@/messages/statement.json";
 import wallet from "@/messages/wallet.json";
 import { DeleteSheet, NicknameSheet } from "./ProfileSheets";
 import { useDeleteAccount } from "./useDeleteAccount";
@@ -91,6 +92,7 @@ export function ProfileScreen({ balance, signOut }: Props) {
           </View>
           <CategoryCard icon="person" title={profileMessages.personalInfo} hint={profileMessages.personalInfoHint} onPress={() => router.push("/personal-info")} />
           <CategoryCard icon="stats" title={home.stats} hint={home.statsHint} onPress={() => router.push("/stats")} />
+          <CategoryCard icon="statement" title={statement.title} hint={statement.hint} onPress={() => router.push("/statement")} />
           <CategoryCard icon="settings" title={home.settings} hint={home.settingsHint} onPress={() => router.push("/settings")} />
         </>
       )}

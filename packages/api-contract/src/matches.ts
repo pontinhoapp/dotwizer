@@ -12,13 +12,15 @@ export type MatchStatus = z.infer<typeof matchStatusSchema>;
 export const matchPlayerSummarySchema = z.object({
   userId: userIdSchema,
   nickname: z.string().nullable().describe("Apelido do jogador no jogo."),
-  startBalance: chipsSchema.describe("Saldo ao começar a partida."),
+  startBalance: chipsSchema.describe("Saldo antes da entrada."),
+  ante: chipsSchema.describe("Entrada paga e não devolvida."),
+  pot: chipsSchema.describe("Bolo recebido pelo vencedor, ou zero."),
   paid: chipsSchema.describe("Total pago aos vencedores das rodadas."),
   received: chipsSchema.describe("Total recebido dos perdedores das rodadas."),
   deficitCleared: chipsSchema.describe("Parte dos ganhos que abateu o déficit e ficou com a casa."),
   deficit: chipsSchema.describe("Déficit que sobrou ao fim."),
   winBonus: chipsSchema.describe("Bônus de vitória recebido."),
-  result: chipsSchema.describe("Resultado acumulado das rodadas (recebido menos pago menos déficit abatido)."),
+  result: chipsSchema.describe("Resultado da partida: recebido menos pago menos déficit abatido, menos a entrada, mais o bolo."),
   finalBalance: chipsSchema.nullable().describe("Saldo final. Nulo enquanto a partida e o jogador seguem em jogo."),
 });
 export type MatchPlayerSummary = z.infer<typeof matchPlayerSummarySchema>;

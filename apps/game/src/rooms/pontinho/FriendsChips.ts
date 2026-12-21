@@ -33,7 +33,7 @@ export class FriendsChips {
   }
 
   async open(): Promise<OpenedChipsMatch> {
-    return { matchId: "", pointValue: this.pointValue, finances: this.chipsFinances() };
+    return { matchId: "", pointValue: this.pointValue, pot: 0, finances: this.chipsFinances() };
   }
 
   async settleRound({ winnerId, losers }: RoundResult): Promise<ChipsFinance[]> {

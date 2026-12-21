@@ -65,4 +65,4 @@ npm test
 
 ## Documentação
 
-[Índice](docs/README.md) · [Regras de negócio](docs/business-rules.md) · [Stack](docs/stack.md) · [Deploy](docs/deploy.md)
+[Índice](docs/README.md) · [Regras de negócio](docs/BUSINESS-RULES.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Deploy](docs/DEPLOY.md) · [Pendente](docs/PENDENTE.md)

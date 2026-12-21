@@ -2,7 +2,7 @@
 
 O que a API e o servidor do jogo esperam em cada caso de uso, e o que fazem quando algo dá errado. Há dois tipos de documento, e um não substitui o outro.
 
-Para a visão geral: [regras de negócio](business-rules.md), com as regras do jogo, do cadastro, das partidas, das fichas e as políticas, e [stack](stack.md), com o que roda em cada parte e as versões.
+Para a visão geral: [regras de negócio](BUSINESS-RULES.md), com as regras do jogo, do cadastro, das partidas, das fichas e as políticas, [arquitetura](ARCHITECTURE.md), com o que roda em cada parte e as versões, [deploy](DEPLOY.md) e [pendente](PENDENTE.md), com o que está em aberto.
 
 ## OpenAPI (referência de cada rota)
 
@@ -22,7 +22,7 @@ Um arquivo por caso de uso do servidor do jogo: [entrada](jogo/entrada.md), [in�
 
 ## `docs/telas`
 
-Um arquivo por tela do app: [cadastro](telas/cadastro.md), [menu](telas/menu.md), [perfil](telas/perfil.md), [pagamentos](telas/pagamentos.md), [ajuste da partida](telas/ajuste-da-partida.md), [jogar online](telas/jogar-online.md), [estatísticas](telas/estatisticas.md) e [manual](telas/manual.md). Os erros que valem para toda rota ficam em [erros comuns](telas/erros-comuns.md). Cada um traz a chamada, o sucesso, cada erro com o efeito na tela e a chave do texto, a regra com a fonte e os testes. O "o que a tela mostra" vem do protótipo aprovado pelo Lucas.
+Um arquivo por tela do app: [cadastro](telas/cadastro.md), [menu](telas/menu.md), [perfil](telas/perfil.md), [pagamentos](telas/pagamentos.md), [ajuste da partida](telas/ajuste-da-partida.md), [jogar online](telas/jogar-online.md), [estatísticas](telas/estatisticas.md), [extrato](telas/extrato.md) e [manual](telas/manual.md). Os erros que valem para toda rota ficam em [erros comuns](telas/erros-comuns.md). Cada um traz a chamada, o sucesso, cada erro com o efeito na tela e a chave do texto, a regra com a fonte e os testes. O "o que a tela mostra" vem do protótipo aprovado pelo Lucas.
 
 ## Como escrever um documento
 

@@ -99,6 +99,7 @@ function AppContent({ signedIn, profileComplete, failed, retry, linkingUrl }: Ap
         <Stack.Screen name="appearance" />
         <Stack.Screen name="security" />
         <Stack.Screen name="stats" />
+        <Stack.Screen name="statement" />
         <Stack.Screen name="level" />
         <Stack.Screen name="check-in" />
         <Stack.Screen name="manual" />

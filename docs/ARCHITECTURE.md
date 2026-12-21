@@ -1,4 +1,4 @@
-# Stack
+# Arquitetura
 
 O que roda em cada parte do DotWizer, com as versões instaladas em 13/11/2026 (`package-lock.json`). As versões mudam com o lock; confira nele antes de atualizar uma dependência.
 
@@ -75,7 +75,7 @@ O jogo chama a API pelas rotas `/internal`, com o `SERVICE_TOKEN`. Testes com `@
 | GitHub Actions | CI: typecheck, lint, testes e builds | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml); roda na `main` e em pull requests |
 | ViaCEP | Endereço a partir do CEP no perfil | Chamado direto pelo app |
 
-O passo a passo do deploy está em [deploy](deploy.md).
+O passo a passo do deploy está em [deploy](DEPLOY.md).
 
 ## Qualidade
 

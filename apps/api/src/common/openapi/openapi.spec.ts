@@ -25,6 +25,7 @@ const ROUTES = [
   "POST /profile/photo-upload",
   "GET /wallet",
   "GET /wallet/entries",
+  "GET /wallet/statement",
   "POST /wallet/daily-bonus",
   "GET /progress",
   "GET /progress/ranking",

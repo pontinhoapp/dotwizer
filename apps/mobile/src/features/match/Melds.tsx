@@ -3,16 +3,19 @@ import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
 import { Card, type CardView, CARD_RATIO } from "@/shared/cards/Card";
 import { colors } from "@/shared/theme/colors";
 
-const CARD_WIDTH = 50;
-const VISIBLE_HEIGHT = CARD_WIDTH * 0.68;
+export const MELD_CARD_WIDTH = 44;
+const VISIBLE_HEIGHT = MELD_CARD_WIDTH * 0.68;
 
 type Props = {
   melds: readonly { kind: string; cards: readonly CardView[] }[];
   width: number;
   height: number;
+  sideWidth: number;
   highlightIndex?: number;
+  flyingIds: string[];
   onMeldPress: (index: number) => void;
   onMeldView: (index: number, view: HostInstance | null) => void;
+  onCardView: (cardId: string, view: HostInstance | null) => void;
 };
 
 const SET_SUIT_ORDER = ["spades", "hearts", "clubs", "diamonds"];
@@ -29,9 +32,9 @@ function inDisplayOrder(meld: Props["melds"][number]) {
   return [...meld.cards].sort((a, b) => suitRank(a) - suitRank(b));
 }
 
-const CARD_HEIGHT = CARD_WIDTH * CARD_RATIO;
+const CARD_HEIGHT = MELD_CARD_WIDTH * CARD_RATIO;
 const COLUMN_FRAME = 8;
-const COLUMN_WIDTH = CARD_WIDTH + COLUMN_FRAME;
+const COLUMN_WIDTH = MELD_CARD_WIDTH + COLUMN_FRAME;
 const GAP = 10;
 
 function visibleHeightFor(cardCount: number, rowHeight: number) {
@@ -47,10 +50,11 @@ function rowHeightFor(meldCount: number, width: number, height: number) {
   return (height - (rows - 1) * GAP) / rows;
 }
 
-export function Melds({ melds, width, height, highlightIndex, onMeldPress, onMeldView }: Props) {
+export function Melds({ melds, width, height, sideWidth, highlightIndex, flyingIds, onMeldPress, onMeldView, onCardView }: Props) {
   const rowHeight = rowHeightFor(melds.length, width, height);
+  const fitsCentered = melds.length * (COLUMN_WIDTH + GAP) - GAP <= width - sideWidth;
   return (
-    <View style={styles.melds}>
+    <View style={[styles.melds, fitsCentered && { paddingRight: sideWidth }]}>
       {melds.map((meld, index) => (
         <MeldColumn
           key={index}
@@ -58,7 +62,9 @@ export function Melds({ melds, width, height, highlightIndex, onMeldPress, onMel
           visibleHeight={visibleHeightFor(meld.cards.length, rowHeight)}
           highlighted={index === highlightIndex}
           onPress={() => onMeldPress(index)}
+          flyingIds={flyingIds}
           onView={(view) => onMeldView(index, view)}
+          onCardView={onCardView}
         />
       ))}
     </View>
@@ -69,17 +75,24 @@ type MeldColumnProps = {
   cards: readonly CardView[];
   visibleHeight: number;
   highlighted: boolean;
+  flyingIds: string[];
   onPress: () => void;
   onView: (view: HostInstance | null) => void;
+  onCardView: (cardId: string, view: HostInstance | null) => void;
 };
 
-function MeldColumn({ cards, visibleHeight, highlighted, onPress, onView }: MeldColumnProps) {
+function MeldColumn({ cards, visibleHeight, highlighted, flyingIds, onPress, onView, onCardView }: MeldColumnProps) {
   return (
-    <Animated.View ref={onView} layout={LinearTransition.duration(250)} entering={FadeIn.duration(200)}>
+    <Animated.View ref={onView} layout={LinearTransition.duration(300)} entering={FadeIn.duration(200)}>
       <Pressable onPress={onPress} style={[styles.meld, highlighted && styles.highlight]}>
         {cards.map((card, cardIndex) => (
-          <Animated.View key={card.id} layout={LinearTransition.duration(250)} style={cardIndex > 0 && { marginTop: visibleHeight - CARD_HEIGHT }}>
-            <Card card={card} width={CARD_WIDTH} />
+          <Animated.View
+            key={card.id}
+            ref={(view: HostInstance | null) => onCardView(card.id, view)}
+            layout={LinearTransition.duration(300)}
+            style={[cardIndex > 0 && { marginTop: visibleHeight - CARD_HEIGHT }, flyingIds.includes(card.id) && styles.flying]}
+          >
+            <Card card={card} width={MELD_CARD_WIDTH} />
           </Animated.View>
         ))}
       </Pressable>
@@ -88,6 +101,7 @@ function MeldColumn({ cards, visibleHeight, highlighted, onPress, onView }: Meld
 }
 
 const styles = StyleSheet.create({
+  flying: { opacity: 0 },
   melds: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: GAP },
   meld: { alignItems: "center", padding: 2, borderRadius: 6, borderWidth: 2, borderColor: "transparent" },
   highlight: { borderColor: colors.action },

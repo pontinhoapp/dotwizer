@@ -1,6 +1,8 @@
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import {
   dailyBonusResponseSchema,
+  statementQuerySchema,
+  statementResponseSchema,
   walletEntriesQuerySchema,
   walletEntriesResponseSchema,
   walletResponseSchema,
@@ -25,6 +27,15 @@ const listEntriesSchema = {
   response: { 200: walletEntriesResponseSchema, ...appErrors({ codes: ["validationFailed"] }) },
 };
 
+const getStatementSchema = {
+  summary: "Ler o extrato por dia",
+  description: "Movimentos agrupados por dia de Brasília, com cada partida numerada no dia e detalhada por rodada. As salas com amigos não entram, porque não mexem na carteira.",
+  tags: [TAGS.wallet],
+  security: APP_SECURITY,
+  querystring: statementQuerySchema,
+  response: { 200: statementResponseSchema, ...appErrors({ codes: ["validationFailed"] }) },
+};
+
 const dailyBonusSchema = {
   summary: "Resgatar o bônus diário",
   description: "100 fichas, uma vez por dia do calendário de Brasília.",
@@ -40,6 +51,9 @@ export function walletRoutes({ service }: { service: WalletService }): FastifyPl
     );
     app.get("/wallet/entries", { schema: listEntriesSchema }, (request) =>
       service.listEntries({ userId: request.auth.userId, ...request.query }),
+    );
+    app.get("/wallet/statement", { schema: getStatementSchema }, (request) =>
+      service.getStatement({ userId: request.auth.userId, ...request.query }),
     );
     app.post("/wallet/daily-bonus", { schema: dailyBonusSchema }, (request) =>
       service.claimDailyBonus({ userId: request.auth.userId }),

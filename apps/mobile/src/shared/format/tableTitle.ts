@@ -7,8 +7,5 @@ export function tableTitle(tableId: number) {
   if (!table) {
     return lobby.trainingHint;
   }
-  if (table.pointValue === 1) {
-    return lobby.pointValueOne;
-  }
-  return lobby.pointValue.replace("{value}", formatChips(table.pointValue));
+  return lobby.tablePoints.replace("{value}", formatChips(table.minimumBalance));
 }

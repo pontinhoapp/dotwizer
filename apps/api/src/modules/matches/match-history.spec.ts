@@ -19,13 +19,16 @@ describe("summarizePlayers", () => {
       { type: "ROUND_PAYMENT", fromAccount: userAccount({ userId: ana }), toAccount: userAccount({ userId: bia }), amount: 0 },
       { type: "DEFICIT_OFFSET", fromAccount: userAccount({ userId: ana }), toAccount: HOUSE_ACCOUNT, amount: 30 },
       { type: "WIN_BONUS", fromAccount: HOUSE_ACCOUNT, toAccount: userAccount({ userId: ana }), amount: 50 },
+      { type: "ANTE", fromAccount: userAccount({ userId: ana }), toAccount: "pot:1", amount: 10 },
+      { type: "ANTE", fromAccount: userAccount({ userId: bia }), toAccount: "pot:1", amount: 10 },
+      { type: "POT", fromAccount: "pot:1", toAccount: userAccount({ userId: ana }), amount: 20 },
     ];
 
     const summary = summarizePlayers({ players, nicknames: { [ana]: "Ana", [bia]: "Bia" }, sums });
 
     assert.deepStrictEqual(summary, [
-      { userId: ana, nickname: "Ana", startBalance: 1000, paid: 0, received: 100, deficitCleared: 30, deficit: 0, winBonus: 50, result: 70, finalBalance: 1120 },
-      { userId: bia, nickname: "Bia", startBalance: 100, paid: 100, received: 0, deficitCleared: 0, deficit: 30, winBonus: 0, result: -100, finalBalance: 0 },
+      { userId: ana, nickname: "Ana", startBalance: 1000, ante: 10, pot: 20, paid: 0, received: 100, deficitCleared: 30, deficit: 0, winBonus: 50, result: 70, finalBalance: 1120 },
+      { userId: bia, nickname: "Bia", startBalance: 100, ante: 10, pot: 0, paid: 100, received: 0, deficitCleared: 0, deficit: 30, winBonus: 0, result: -100, finalBalance: 0 },
     ]);
   });
 

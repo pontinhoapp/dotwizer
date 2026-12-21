@@ -10,6 +10,8 @@ export type TableAreas = {
   plates: Record<string, Rect>;
   discardView?: HostInstance | null;
   meldViews: (HostInstance | null)[];
+  handCards: Record<string, HostInstance | null>;
+  meldCards: Record<string, HostInstance | null>;
 };
 
 export function contains(rect: Rect | undefined, x: number, y: number) {

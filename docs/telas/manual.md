@@ -33,7 +33,7 @@ Sem chamada à API. Nada é gravado: quem sai no meio recomeça do passo 1, e tr
 
 ## Regra
 
-- As regras ensinadas são as de [regras de negócio](../business-rules.md), «Regras do jogo» e «Fichas». A resposta certa de cada pergunta é calculada pelas funções de `@pontinho/rules`, as mesmas da partida; as explicações são texto e precisam ser revistas se a regra mudar.
+- As regras ensinadas são as de [regras de negócio](../BUSINESS-RULES.md), «Regras do jogo» e «Fichas». A resposta certa de cada pergunta é calculada pelas funções de `@pontinho/rules`, as mesmas da partida; as explicações são texto e precisam ser revistas se a regra mudar.
 - Tutorial didático, em passos navegáveis, com animação e perguntas. (Lucas, 20/12/2026)
 
 ## Testes

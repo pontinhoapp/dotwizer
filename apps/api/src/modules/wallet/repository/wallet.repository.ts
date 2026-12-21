@@ -1,6 +1,8 @@
 import type { WalletEntryType } from "../../../generated/prisma/enums.ts";
 import type { DatabaseClient } from "../../../common/database/database-client.ts";
 
+const AFTER_EVERY_DAY = "9999-12-31";
+
 export interface NewWalletEntry {
   fromAccount: string;
   toAccount: string;
@@ -21,6 +23,10 @@ export interface WalletEntryRecord {
   matchId: string | null;
   roundNumber: number | null;
   createdAt: Date;
+}
+
+export interface StatementEntryRecord extends WalletEntryRecord {
+  match: { tableId: number } | null;
 }
 
 export interface MatchEntrySum {
@@ -46,6 +52,17 @@ interface ListEntriesInput {
   account: string;
   limit: number;
   cursor?: string;
+}
+
+interface ListActiveDaysInput {
+  account: string;
+  before?: string;
+  limit: number;
+}
+
+interface ListDaysInput {
+  account: string;
+  days: string[];
 }
 
 interface SumsByMatchInput {
@@ -110,6 +127,44 @@ export class WalletRepository {
         matchId: true,
         roundNumber: true,
         createdAt: true,
+      },
+    });
+  }
+
+  async listActiveDays({ account, before = AFTER_EVERY_DAY, limit }: ListActiveDaysInput): Promise<string[]> {
+    const rows = await this.client.$queryRaw<{ day: string }[]>`
+      SELECT day
+      FROM (
+        SELECT DISTINCT to_char(created_at AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS day
+        FROM wallet_entries
+        WHERE from_account = ${account} OR to_account = ${account}
+      ) active
+      WHERE day < ${before}
+      ORDER BY day DESC
+      LIMIT ${limit}
+    `;
+    return rows.map(({ day }) => day);
+  }
+
+  async listByDays({ account, days }: ListDaysInput): Promise<StatementEntryRecord[]> {
+    const rows = await this.client.$queryRaw<{ id: string }[]>`
+      SELECT id FROM wallet_entries
+      WHERE (from_account = ${account} OR to_account = ${account})
+        AND to_char(created_at AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') = ANY(${days})
+    `;
+    return this.client.walletEntry.findMany({
+      where: { id: { in: rows.map(({ id }) => id) } },
+      orderBy: [{ createdAt: "asc" }, { roundNumber: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        fromAccount: true,
+        toAccount: true,
+        amount: true,
+        type: true,
+        matchId: true,
+        roundNumber: true,
+        createdAt: true,
+        match: { select: { tableId: true } },
       },
     });
   }

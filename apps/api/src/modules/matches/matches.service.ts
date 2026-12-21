@@ -1,4 +1,4 @@
-import { settleRound, winBonus } from "@pontinho/rules";
+import { settleRound, tableAnte, winBonus } from "@pontinho/rules";
 import type { MatchFinance } from "@pontinho/rules";
 import type {
   EliminatePlayerResponse,
@@ -17,6 +17,7 @@ import type { NewWalletEntry, WalletRepository } from "../wallet/repository/wall
 import { findChipTable } from "./find-chip-table.ts";
 import { summarizePlayers } from "./match-history.ts";
 import type { MatchPlayerRecord, MatchRecord, MatchesRepository } from "./repository/matches.repository.ts";
+import { anteEntries, potEntries } from "./pot-entries.ts";
 import { roundEntries } from "./round-entries.ts";
 
 export interface MatchesTransaction {
@@ -103,6 +104,13 @@ interface FinishedPlayersInput {
   match: MatchRecord;
   winnerId: string | null;
   bonus: number;
+  pot: NewWalletEntry[];
+}
+
+interface SettlePotInput {
+  transaction: MatchesTransaction;
+  match: MatchRecord;
+  winnerId: string | null;
 }
 
 interface CreditWinBonusInput {
@@ -177,16 +185,16 @@ export class MatchesService {
     return this.unitOfWork.run(async (transaction) => {
       await transaction.users.lockByIds({ ids: [...playerIds].sort() });
       await this.assertPlayersExistAndAreFree({ transaction, playerIds });
-      const players = await this.startingPlayers({ transaction, playerIds, minimumBalance: chipTable.minimumBalance });
-      const match = await transaction.matches.create({
-        tableId: chipTable.id,
-        pointValue: chipTable.pointValue,
-        players,
-      });
+      const starting = await this.startingPlayers({ transaction, playerIds, minimumBalance: chipTable.minimumBalance });
+      const ante = tableAnte(chipTable);
+      const players = starting.map((player) => ({ ...player, result: -ante }));
+      const match = await transaction.matches.create({ tableId: chipTable.id, pointValue: chipTable.pointValue, players });
+      await postEntries({ repositories: transaction, entries: anteEntries({ matchId: match.id, userIds: playerIds, amount: ante }) });
       return {
         matchId: match.id,
         table: match.tableId,
         pointValue: match.pointValue,
+        ante,
         players: match.players.map(({ userId, startBalance }) => ({ userId, startBalance })),
       };
     });
@@ -322,16 +330,25 @@ export class MatchesService {
     assertParticipants({ match, userIds: winnerId ? [winnerId] : [] });
     assertWinnerStillPlaying({ match, winnerId });
     const bonus = await this.creditWinBonus({ transaction, match, winnerId, awardWinBonus });
-    const players = await this.finishedPlayers({ transaction, match, winnerId, bonus });
+    const pot = await this.settlePot({ transaction, match, winnerId });
+    const players = await this.finishedPlayers({ transaction, match, winnerId, bonus, pot });
     await transaction.matches.finish({ matchId, winnerId, finishedAt: this.now(), players });
   }
 
+  private async settlePot({ transaction, match, winnerId }: SettlePotInput): Promise<NewWalletEntry[]> {
+    const sums = await transaction.wallet.sumsByMatch({ matchId: match.id });
+    const entries = potEntries({ matchId: match.id, userIds: match.players.map(({ userId }) => userId), winnerId, sums });
+    await postEntries({ repositories: transaction, entries });
+    return entries;
+  }
+
   private async finishedPlayers(input: FinishedPlayersInput) {
-    const { transaction, match, winnerId, bonus } = input;
+    const { transaction, match, winnerId, bonus, pot } = input;
     const accounts = match.players.map(({ userId }) => userAccount({ userId }));
     const balances = await transaction.wallet.balancesOf({ accounts });
-    return match.players.map(({ userId, eliminatedAt }) => ({
+    return match.players.map(({ userId, result, eliminatedAt }) => ({
       userId,
+      result: result + (pot.find(({ toAccount }) => toAccount === userAccount({ userId }))?.amount ?? 0),
       winBonus: userId === winnerId ? bonus : 0,
       finalBalance: eliminatedAt ? undefined : balances[userAccount({ userId })],
     }));

@@ -83,13 +83,17 @@ Quando a API devolve `openMatchId`, o jogo decide por conta própria, nesta orde
 
 A recusa por partida aberta vale também para o treino com robôs.
 
+## Lugar ativo
+
+`GET /seat` (`activeSeat.ts`), com o token em `Authorization: Bearer`, responde `{ seat }`: nulo, ou a chave atual do lugar, se ele está ligado a uma conexão (`connected`) e se a pessoa saiu da partida (`left`). A sala registra a conta na presence ao entrar e apaga ao sair ou ao fechar; a rota pergunta à própria sala, então a chave é sempre a mais nova, mesmo que o aparelho tenha uma antiga. Vale para a espera, a partida online e a sala com amigos; eliminado e partida encerrada não têm lugar. Reconectar com a chave de um lugar ainda ligado derruba a outra conexão. O limite é de 30 consultas por minuto por IP, à parte do limite de entradas. Testes em `apps/game/test/activeSeat.test.ts`.
+
 ## Conferência do segredo ao subir
 
 Ao subir, o jogo chama `GET /internal/ping` (`verifyApiAtBoot`). Se a API responder `serviceTokenInvalid`, registra log `error` e encerra o processo com código 1, para o deploy falhar. Qualquer outra falha (rede, timeout, 5xx) só gera log `warn` e o jogo continua.
 
 ## Regra
 
-- Saldo mínimo é só requisito de entrada, nada é descontado, e só vale na partida online. (Regras.md, «Mesas e saldo mínimo»)
+- Saldo mínimo é requisito para sentar e só vale na partida online. Sentar não desconta nada; a entrada sai quando a partida começa. (Regras.md, «Mesas e saldo mínimo»; Lucas, 21/12/2026)
 - Treino com robôs não movimenta fichas. (Regras.md, «Tipos de partida»)
 - Enquanto a partida do jogador não acabar, ele não entra em outra, nem no treino. Quem foi eliminado fica livre. Quem volta à partida não precisa do saldo mínimo da mesa. (Regras.md, «Quem cai ou sai»)
 - Partida que cai por falha nossa acaba sem vencedor. É o que se aplica à partida presa fechada na entrada. (Regras.md, «Fim da partida»)

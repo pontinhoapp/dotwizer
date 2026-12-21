@@ -2,8 +2,8 @@ import { z } from "zod";
 import { chipsSchema, isoDateTimeSchema, matchIdSchema } from "./common.ts";
 
 export const walletEntryTypeSchema = z
-  .enum(["PURCHASE", "DAILY_BONUS", "ROUND_PAYMENT", "DEFICIT_OFFSET", "WIN_BONUS"])
-  .describe("Tipo do lançamento: compra, bônus diário, pagamento de rodada, abatimento de déficit ou bônus de vitória.");
+  .enum(["PURCHASE", "DAILY_BONUS", "ROUND_PAYMENT", "DEFICIT_OFFSET", "WIN_BONUS", "ANTE", "POT"])
+  .describe("Tipo do lançamento: compra, bônus diário, pagamento de rodada, abatimento de déficit, bônus de vitória, entrada na partida (ou a devolução dela) e bolo do vencedor.");
 export type WalletEntryType = z.infer<typeof walletEntryTypeSchema>;
 
 export const walletResponseSchema = z.object({
