@@ -1,5 +1,4 @@
 import { StyleSheet, Text } from "react-native";
-import { goBackOrHome } from "@/shared/navigation/goBackOrHome";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { ScreenHeader } from "@/shared/ui/ScreenHeader";
@@ -11,14 +10,14 @@ import lobby from "@/messages/lobby.json";
 import { CodeStep } from "./LoginScreen";
 import type { useSignUp } from "./useSignUp";
 
-type Props = { signUp: ReturnType<typeof useSignUp> };
+type Props = { signUp: ReturnType<typeof useSignUp>; onBack: () => void };
 
-export function SignUpAccountScreen({ signUp }: Props) {
+export function SignUpAccountScreen({ signUp, onBack }: Props) {
   const { login } = signUp;
 
   return (
     <Screen>
-      <ScreenHeader title={auth.signUp} backLabel={lobby.back} onBack={goBackOrHome} />
+      <ScreenHeader title={auth.signUp} backLabel={lobby.back} onBack={onBack} />
       <TextField
         label={auth.emailLabel}
         value={login.email}
@@ -47,10 +46,10 @@ export function SignUpAccountScreen({ signUp }: Props) {
   );
 }
 
-export function SignUpCodeScreen({ signUp }: Props) {
+export function SignUpCodeScreen({ signUp, onBack }: Props) {
   return (
     <Screen>
-      <ScreenHeader title={auth.signUp} backLabel={lobby.back} onBack={signUp.backToAccount} />
+      <ScreenHeader title={auth.signUp} backLabel={lobby.back} onBack={onBack} />
       <CodeStep login={{ ...signUp.login, changeEmail: signUp.backToAccount }} />
     </Screen>
   );

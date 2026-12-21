@@ -1,11 +1,8 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { Address } from "@pontinho/api-contract";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { profileQueryOptions } from "@/shared/api/profile";
-import { maskCpf } from "@/shared/format/cpf";
-import { formatPhone } from "@/shared/format/phone";
 import { formatChips } from "@/shared/format/numbers";
 import { goBackOrHome } from "@/shared/navigation/goBackOrHome";
 import { Avatar } from "@/shared/ui/Avatar";
@@ -16,20 +13,17 @@ import { ScreenHeader } from "@/shared/ui/ScreenHeader";
 import { Sheet } from "@/shared/ui/Sheet";
 import { colors } from "@/shared/theme/colors";
 import { fonts } from "@/shared/theme/fonts";
-import auth from "@/messages/auth.json";
 import home from "@/messages/home.json";
 import lobby from "@/messages/lobby.json";
 import profileMessages from "@/messages/profile.json";
 import wallet from "@/messages/wallet.json";
-import { toBirthDateInput } from "./birthDate";
-import { AddressSheet } from "./AddressSheet";
-import { DeleteSheet, NicknameSheet, PhoneSheet } from "./ProfileSheets";
+import { DeleteSheet, NicknameSheet } from "./ProfileSheets";
 import { useDeleteAccount } from "./useDeleteAccount";
 import { useProfileUpdate } from "./useProfileUpdate";
 
 const UNKNOWN = "—";
 
-type SheetName = "nickname" | "phone" | "address" | "delete";
+type SheetName = "nickname" | "delete";
 
 type SignOut = { signOut: () => void; pending: boolean; error: string };
 
@@ -95,24 +89,9 @@ export function ProfileScreen({ balance, signOut }: Props) {
               </View>
             </View>
           </View>
-          <View style={[styles.box, styles.lockedBox]}>
-            <View style={styles.boxTitleRow}>
-              <Icon name="lock" size={14} color={colors.muted} />
-              <Text style={styles.boxTitle}>{profileMessages.personalData}</Text>
-            </View>
-            <DataLine label={profileMessages.fullNameLabel} value={profile.fullName ?? UNKNOWN} />
-            <DataLine label={profileMessages.cpfLabel} value={profile.cpf ? maskCpf(profile.cpf) : UNKNOWN} />
-            <DataLine label={profileMessages.birthDateLabel} value={profile.birthDate ? toBirthDateInput(profile.birthDate) : UNKNOWN} last />
-          </View>
-          <View style={styles.box}>
-            <Text style={[styles.boxTitle, styles.boxTitleRow]}>{profileMessages.contact}</Text>
-            <ContactLine label={auth.emailLabel} value={profile.email} />
-            <ContactLine label={profileMessages.phoneLabel} value={profile.phone ? formatPhone(profile.phone) : UNKNOWN} onChange={() => open("phone")} />
-            <ContactLine label={profileMessages.addressLabel} value={addressSummary(profile.address)} onChange={() => open("address")} last />
-          </View>
-          <View style={styles.box}>
-            <NavLine icon="settings" title={home.settings} hint={home.settingsHint} onPress={() => router.push("/settings")} last />
-          </View>
+          <CategoryCard icon="person" title={profileMessages.personalInfo} hint={profileMessages.personalInfoHint} onPress={() => router.push("/personal-info")} />
+          <CategoryCard icon="stats" title={home.stats} hint={home.statsHint} onPress={() => router.push("/stats")} />
+          <CategoryCard icon="settings" title={home.settings} hint={home.settingsHint} onPress={() => router.push("/settings")} />
         </>
       )}
       <View style={styles.footer}>
@@ -125,28 +104,19 @@ export function ProfileScreen({ balance, signOut }: Props) {
         </Pressable>
       </View>
       <Sheet visible={sheet !== undefined} onClose={close}>
-        {sheet === "nickname" && <NicknameSheet current={profile?.nickname ?? ""} saving={update.saving} error={update.error} onSave={(nickname) => update.save({ nickname })} />}
-        {sheet === "phone" && <PhoneSheet current={profile?.phone ?? ""} saving={update.saving} error={update.error} onSave={(phone) => update.save({ phone })} />}
-        {sheet === "address" && <AddressSheet current={profile?.address ?? null} saving={update.saving} error={update.error} onSave={(address) => update.save({ address })} />}
+        {sheet === "nickname" && <NicknameSheet current={profile?.nickname ?? ""} saving={update.saving} error={update.error} onSave={(nickname) => update.save({ nickname })} onCancel={close} />}
         {sheet === "delete" && <DeleteSheet deleting={deletion.pending} error={deletion.error} onDelete={deletion.remove} onCancel={close} />}
       </Sheet>
     </Screen>
   );
 }
 
-function addressSummary(address: Address | null) {
-  if (!address) {
-    return UNKNOWN;
-  }
-  return `${address.street}, ${address.number} · ${address.city}/${address.state}`;
-}
-
-function NavLine({ icon, title, hint, onPress, last = false }: { icon: IconName; title: string; hint: string; onPress: () => void; last?: boolean }) {
+function CategoryCard({ icon, title, hint, onPress }: { icon: IconName; title: string; hint: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.navLine, !last && styles.divided, pressed && styles.pressed]}>
-      <Icon name={icon} size={20} color={colors.text} />
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.category, pressed && styles.pressed]}>
+      <Icon name={icon} size={22} color={colors.text} />
       <View style={styles.flex}>
-        <Text style={styles.navTitle}>{title}</Text>
+        <Text style={styles.categoryTitle}>{title}</Text>
         <Text style={styles.label}>{hint}</Text>
       </View>
       <Icon name="chevron" size={18} color={colors.faint} />
@@ -154,38 +124,9 @@ function NavLine({ icon, title, hint, onPress, last = false }: { icon: IconName;
   );
 }
 
-function DataLine({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
-  return (
-    <View style={[styles.dataLine, !last && styles.divided]}>
-      <Text style={styles.dataLabel}>{label}</Text>
-      <Text style={styles.dataValue}>{value}</Text>
-    </View>
-  );
-}
-
-type ContactLineProps = { label: string; value: string; onChange?: () => void; last?: boolean };
-
-function ContactLine({ label, value, onChange, last = false }: ContactLineProps) {
-  return (
-    <View style={[styles.contactLine, !last && styles.divided]}>
-      <View style={styles.flex}>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={styles.contactValue} numberOfLines={1}>
-          {value}
-        </Text>
-      </View>
-      {onChange && (
-        <Pressable onPress={onChange} accessibilityRole="button" accessibilityLabel={`${profileMessages.change} ${label}`} style={styles.changeButton}>
-          <Text style={styles.changeText}>{profileMessages.change}</Text>
-        </Pressable>
-      )}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  navLine: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 10 },
-  navTitle: { color: colors.text, fontSize: 16, fontFamily: fonts.semibold },
+  category: { minHeight: 76, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 14 },
+  categoryTitle: { color: colors.text, fontSize: 17, fontFamily: fonts.display },
   flex: { flex: 1, minWidth: 0, gap: 2 },
   pressed: { opacity: 0.85 },
   game: { padding: 16, borderRadius: 22, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 16 },
@@ -199,18 +140,6 @@ const styles = StyleSheet.create({
   iconButton: { width: 40, height: 40, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.option, alignItems: "center", justifyContent: "center" },
   chips: { flexDirection: "row", alignItems: "center", gap: 6 },
   chipsValue: { color: colors.text, fontSize: 18, fontFamily: fonts.display, fontVariant: ["tabular-nums"] },
-  box: { paddingVertical: 6, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  lockedBox: { backgroundColor: colors.plate },
-  boxTitleRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8, marginBottom: 4 },
-  boxTitle: { color: colors.muted, fontSize: 12.5, fontFamily: fonts.semibold },
-  dataLine: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  divided: { borderBottomWidth: 1, borderBottomColor: colors.divider },
-  dataLabel: { color: colors.muted, fontSize: 14, fontFamily: fonts.regular },
-  dataValue: { flexShrink: 1, color: colors.optionText, fontSize: 14, fontFamily: fonts.semibold, textAlign: "right", fontVariant: ["tabular-nums"] },
-  contactLine: { minHeight: 54, paddingVertical: 6, flexDirection: "row", alignItems: "center", gap: 12 },
-  contactValue: { color: colors.text, fontSize: 15, fontFamily: fonts.semibold, fontVariant: ["tabular-nums"] },
-  changeButton: { height: 36, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.option, justifyContent: "center" },
-  changeText: { color: colors.text, fontSize: 13, fontFamily: fonts.semibold },
   footer: { marginTop: "auto", flexDirection: "row", gap: 10 },
   footerButton: { flex: 1, height: 50, borderRadius: 14, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   signOut: { borderColor: colors.line, backgroundColor: colors.surface },

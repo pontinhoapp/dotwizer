@@ -36,9 +36,9 @@ async function lookUpPostalCode(postalCode: string): Promise<ViaCepAddress | und
   }
 }
 
-type Props = { current: Address | null; saving: boolean; error: string; onSave: (address: Address | null) => void };
+type Props = { current: Address | null; saving: boolean; error: string; onSave: (address: Address | null) => void; onCancel: () => void };
 
-export function AddressSheet({ current, saving, error, onSave }: Props) {
+export function AddressSheet({ current, saving, error, onSave, onCancel }: Props) {
   const [address, setAddress] = useState<Address>(current ?? EMPTY_ADDRESS);
   const [stateText, setStateText] = useState(current?.state ?? "");
   const [notFound, setNotFound] = useState(false);
@@ -77,7 +77,7 @@ export function AddressSheet({ current, saving, error, onSave }: Props) {
       <Text accessibilityRole="header" style={styles.title}>
         {profile.addressLabel}
       </Text>
-      <ScrollView style={styles.fields} contentContainerStyle={styles.fieldsContent} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.fields} keyboardShouldPersistTaps="handled">
         <TextField
           label={profile.postalCodeLabel}
           value={formatPostalCode(address.postalCode)}
@@ -105,18 +105,18 @@ export function AddressSheet({ current, saving, error, onSave }: Props) {
             <TextField label={profile.stateLabel} value={stateText} onChangeText={setStateText} maxLength={2} autoCapitalize="characters" />
           </View>
         </View>
+        <ErrorLine text={error} />
+        <Button title={saving ? profile.saving : profile.save} onPress={save} disabled={!canSave} loading={saving} />
+        <Button title={profile.cancel} onPress={onCancel} variant="secondary" disabled={saving} />
+        {current && <Button title={profile.removeAddress} onPress={() => onSave(null)} variant="plain" disabled={saving} />}
       </ScrollView>
-      <ErrorLine text={error} />
-      <Button title={saving ? profile.saving : profile.save} onPress={save} disabled={!canSave} loading={saving} />
-      {current && <Button title={profile.removeAddress} onPress={() => onSave(null)} variant="secondary" disabled={saving} />}
     </>
   );
 }
 
 const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 19, fontFamily: fonts.display },
-  fields: { maxHeight: 420 },
-  fieldsContent: { gap: 12 },
+  fields: { gap: 12 },
   row: { flexDirection: "row", gap: 10 },
   short: { flex: 1 },
   long: { flex: 2 },

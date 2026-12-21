@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isValidCpf, NICKNAME_MAX_LENGTH, nicknameSchema, phoneSchema, type ApiErrorCode } from "@pontinho/api-contract";
 import { ApiError } from "@/shared/api/client";
 import { profileQueryOptions, register } from "@/shared/api/profile";
+import { clearSignUpDraft, readSignUpDraft, updateSignUpDraft } from "@/shared/api/signUpDraft";
 import { CPF_INPUT_LENGTH, cpfDigits, formatCpf } from "@/shared/format/cpf";
 import { formatPhone, toPhone, toPhoneInput, type PhoneInput } from "@/shared/format/phone";
 import profileMessages from "@/messages/profile.json";
@@ -28,30 +29,44 @@ export function typedError({ text, length, left, valid, message }: { text: strin
 export function useProfileSetup({ onSaved, onLocked }: { onSaved?: () => void; onLocked?: () => void } = {}) {
   const queryClient = useQueryClient();
   const profile = queryClient.getQueryData(profileQueryOptions().queryKey);
-  const [fullName, setFullName] = useState("");
-  const [cpfText, setCpfText] = useState("");
+  const accountEmail = profile?.email;
+  const [draft] = useState(() => readSignUpDraft({ accountEmail }));
+  const [fullName, setFullName] = useState(draft.fullName ?? "");
+  const [cpfText, setCpfText] = useState(draft.cpfText ?? "");
   const [cpfLeft, setCpfLeft] = useState(false);
-  const [birthDateText, setBirthDateText] = useState(() => (profile?.birthDate ? toBirthDateInput(profile.birthDate) : ""));
+  const [birthDateText, setBirthDateText] = useState(() => draft.birthDateText ?? (profile?.birthDate ? toBirthDateInput(profile.birthDate) : ""));
   const [birthDateLeft, setBirthDateLeft] = useState(false);
-  const [phoneInput, setPhoneInput] = useState(() => toPhoneInput(profile?.phone));
+  const [phoneInput, setPhoneInput] = useState(() => draft.phoneInput ?? toPhoneInput(profile?.phone));
   const [phoneLeft, setPhoneLeft] = useState(false);
-  const [nickname, setNickname] = useState(profile?.nickname ?? "");
+  const [nickname, setNickname] = useState(draft.nickname ?? profile?.nickname ?? "");
   const [nicknameLeft, setNicknameLeft] = useState(Boolean(profile?.nickname));
   const [confirming, setConfirming] = useState(false);
   const save = useMutation({
     mutationFn: register,
     onSuccess: (saved) => {
+      clearSignUpDraft();
       onSaved?.();
       queryClient.setQueryData(profileQueryOptions().queryKey, saved);
     },
     onError: (error) => {
       setConfirming(false);
       if (errorCodeOf(error) === "registrationLocked") {
+        clearSignUpDraft();
         queryClient.invalidateQueries({ queryKey: profileQueryOptions().queryKey });
         onLocked?.();
       }
     },
   });
+
+  useEffect(() => {
+    updateSignUpDraft({ fullName, cpfText, birthDateText, phoneInput, nickname });
+  }, [fullName, cpfText, birthDateText, phoneInput, nickname]);
+
+  useEffect(() => {
+    if (accountEmail) {
+      updateSignUpDraft({ email: accountEmail });
+    }
+  }, [accountEmail]);
 
   const cpf = cpfDigits(cpfText);
   const cpfValid = isValidCpf(cpf);

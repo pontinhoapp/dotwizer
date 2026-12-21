@@ -16,20 +16,14 @@ import profile from "@/messages/profile.json";
 import { BIRTH_DATE_INPUT_LENGTH } from "./birthDate";
 import type { useProfileSetup } from "./useProfileSetup";
 
-type Props = { setup: ReturnType<typeof useProfileSetup>; onConfirm: () => void; confirming?: boolean; onBack?: () => void };
+type Props = { setup: ReturnType<typeof useProfileSetup>; onConfirm: () => void; confirming?: boolean; onBack: () => void };
 
 export function ProfileSetupScreen({ setup, onConfirm, confirming = false, onBack }: Props) {
   const saving = setup.saving || confirming;
 
   return (
     <Screen>
-      {onBack ? (
-        <ScreenHeader title={profile.title} backLabel={lobby.back} onBack={onBack} />
-      ) : (
-        <Text accessibilityRole="header" style={styles.title}>
-          {profile.title}
-        </Text>
-      )}
+      <ScreenHeader title={profile.title} backLabel={lobby.back} onBack={onBack} />
       {setup.error !== "" && <Notice text={setup.error} tone="danger" />}
       <View style={styles.lock}>
         <Icon name="lock" size={18} color={colors.action} />
@@ -100,7 +94,6 @@ function SummaryLine({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: 12, color: colors.text, fontSize: 24, fontFamily: fonts.display },
   lock: { flexDirection: "row", alignItems: "flex-start", gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   lockText: { flex: 1, color: colors.textSoft, fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },
   field: { gap: 7 },

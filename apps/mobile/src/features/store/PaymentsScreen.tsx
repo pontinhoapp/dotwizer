@@ -54,6 +54,7 @@ export function PaymentsScreen({ balanceCard, walletError, onRetryWallet }: Prop
         <ErrorLine text={pixKey.error} />
         <View style={styles.footer}>
           <Button title={pixKey.pending ? profileMessages.saving : store.registerPixKey} onPress={pixKey.register} loading={pixKey.pending} />
+          <Button title={profileMessages.cancel} onPress={() => setShowing(undefined)} variant="secondary" disabled={pixKey.pending} />
         </View>
       </Screen>
     );
@@ -133,5 +134,5 @@ const styles = StyleSheet.create({
   keyField: { gap: 7 },
   keyLabel: { color: colors.textSoft, fontSize: 14, fontFamily: fonts.semibold },
   keyInput: { height: 52, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.plate, color: colors.optionText, fontSize: 16, fontFamily: fonts.medium, fontVariant: ["tabular-nums"], outlineStyle: "solid", outlineWidth: 0 },
-  footer: { marginTop: "auto" },
+  footer: { marginTop: "auto", gap: 10 },
 });

@@ -9,8 +9,8 @@ async function signOut() {
   }
 }
 
-export function useSignOut() {
-  const mutation = useMutation({ mutationFn: signOut });
+export function useSignOut({ onSignedOut }: { onSignedOut?: () => void } = {}) {
+  const mutation = useMutation({ mutationFn: signOut, onSuccess: onSignedOut });
 
   return {
     signOut: () => mutation.mutate(),

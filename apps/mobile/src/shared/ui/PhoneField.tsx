@@ -4,6 +4,7 @@ import { countryOf, phoneExample, searchCountries, typePhone, type Country, type
 import { colors } from "@/shared/theme/colors";
 import { fonts } from "@/shared/theme/fonts";
 import profile from "@/messages/profile.json";
+import { Button } from "./Button";
 import { Sheet } from "./Sheet";
 import { TextField } from "./TextField";
 
@@ -42,6 +43,7 @@ export function PhoneField({ value, onChange, onBlur, onSubmitEditing, invalid =
       />
       <Sheet visible={choosing} onClose={() => setChoosing(false)}>
         <CountryList onChoose={choose} />
+        <Button title={profile.cancel} onPress={() => setChoosing(false)} variant="secondary" />
       </Sheet>
     </>
   );

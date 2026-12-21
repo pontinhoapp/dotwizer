@@ -122,6 +122,7 @@ export function BankAccountScreen({ profile, balanceCard, onBack }: Props) {
       <ErrorLine text={save.error?.message ?? ""} />
       <View style={styles.footer}>
         <Button title={save.isPending ? profileMessages.saving : profileMessages.save} onPress={submit} disabled={!canSave} loading={save.isPending} />
+        <Button title={profileMessages.cancel} onPress={onBack} variant="secondary" disabled={save.isPending} />
       </View>
       <Sheet visible={choosingBank} onClose={() => setChoosingBank(false)}>
         <Text accessibilityRole="header" style={styles.sheetTitle}>
@@ -138,6 +139,7 @@ export function BankAccountScreen({ profile, balanceCard, onBack }: Props) {
             <Text style={styles.bankText}>{store.otherBank}</Text>
           </Pressable>
         </ScrollView>
+        <Button title={profileMessages.cancel} onPress={() => setChoosingBank(false)} variant="secondary" />
       </Sheet>
     </Screen>
   );
@@ -158,7 +160,7 @@ const styles = StyleSheet.create({
   digit: { width: 64 },
   type: { flex: 1, paddingVertical: 12 },
   typeText: { fontSize: 15, fontFamily: fonts.semibold },
-  footer: { marginTop: "auto" },
+  footer: { marginTop: "auto", gap: 10 },
   sheetTitle: { color: colors.text, fontSize: 19, fontFamily: fonts.display },
   banks: { maxHeight: 420 },
   bankOption: { height: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.divider },
