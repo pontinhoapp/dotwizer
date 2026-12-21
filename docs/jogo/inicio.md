@@ -1,6 +1,6 @@
 # Início da partida
 
-Quando a partida online começa, o jogo abre a partida de fichas na API, que guarda o saldo inicial de cada jogador. A mesa online tem sempre 4 lugares e começa quando enche; com 3 pessoas sentadas, uma contagem de 10 s (`countdownDuration` e `countdownNumber` no estado) começa e, ao fim dela, a partida começa com as 3. A contagem para se a mesa cair para 2. Quem dispara é a sala, no `onJoin` ou no fim da contagem.
+Quando a partida online começa, o jogo abre a partida de fichas na API, que guarda o saldo inicial de cada jogador. A mesa online tem sempre 4 lugares. Com 3 pessoas sentadas, começa uma contagem de 10 s (`countdownSeconds` no estado) e, ao fim dela, a partida começa; se a 4ª pessoa senta, a contagem recomeça. Ela para se a mesa cair para 2. Quem dispara é a sala, no fim da contagem. Cada pessoa fica presa à mesa por 30 s (`lockSeconds` do jogador): quem cai nesse tempo guarda o lugar até o fim dele, e quem cai depois, por 10 s. Quem está fora quando a partida começa entra nela como quem perdeu a conexão.
 
 Código: `PontinhoRoom.startMatch` e `openChipsMatch`, `ChipsMatch.open` (`apps/game/src/rooms/pontinho/`).
 
@@ -65,8 +65,8 @@ Rede, timeout e resposta ilegível deixam o resultado incerto: a API pode ter cr
 
 ## Regra
 
-- A partida online tem sempre 4 lugares e começa quando a mesa enche. Com 3 pessoas sentadas, uma contagem de 10 segundos começa e, ao fim dela, a partida começa; a contagem para se a mesa cair para 2. (Regras.md, «Tipos de partida»)
-- O saldo mínimo é só requisito de entrada: nada é descontado. A API guarda o saldo inicial de cada jogador. (Regras.md, «Mesas e saldo mínimo» e «Histórico da partida»)
+- A partida online tem sempre 4 lugares. Com 3 ou 4 pessoas sentadas, uma contagem de 10 segundos começa e, ao fim dela, a partida começa; a contagem para se a mesa cair para 2. (Regras.md, «Tipos de partida»; Lucas, 20/12/2026)
+- O saldo mínimo é requisito para sentar. Ao abrir a partida, a API guarda o saldo inicial e desconta a entrada de 10% da mesa (`ante`); o jogo publica o total em `pot`. (Regras.md, «Mesas e saldo mínimo» e «Histórico da partida»; Lucas, 21/12/2026)
 - O treino com robôs não movimenta fichas. (Regras.md, «Tipos de partida»)
 - Partida que cai por falha nossa, como API fora do ar, acaba sem vencedor, sem bônus, e só valem as rodadas já pagas. No início ainda não há rodada paga. (Regras.md, «Fim da partida»)
 

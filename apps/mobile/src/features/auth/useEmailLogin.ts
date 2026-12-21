@@ -59,11 +59,11 @@ const SEND_TEXTS: AuthTexts = { fallback: auth.sendFailed, serverFailure: auth.s
 const VERIFY_TEXTS: AuthTexts = { fallback: auth.invalidCode, serverFailure: errors.generic };
 const PASSWORD_TEXTS: AuthTexts = { fallback: auth.wrongPassword, serverFailure: errors.generic };
 
-type Options = { hold?: EntryHold; onVerified?: (password: string) => void };
+type Options = { initialEmail?: string; hold?: EntryHold; onVerified?: (password: string) => void };
 
-export function useEmailLogin({ hold, onVerified }: Options = {}) {
+export function useEmailLogin({ initialEmail = "", hold, onVerified }: Options = {}) {
   const { holdEntry, releaseEntry } = useSession();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const sendCode = useMutation({ mutationFn: sendEmailCode });

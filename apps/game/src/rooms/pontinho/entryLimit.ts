@@ -3,18 +3,24 @@ export const CLIENT_IP_HEADER = "cf-connecting-ip";
 const WINDOW_MS = 60_000;
 const MAX_ENTRIES_PER_WINDOW = 30;
 
-const entriesByIp = new Map<string, number>();
+function createEntryLimit() {
+  const entriesByIp = new Map<string, number>();
+  const limit = {
+    allow(ip: string) {
+      const entries = (entriesByIp.get(ip) ?? 0) + 1;
+      entriesByIp.set(ip, entries);
+      return entries <= MAX_ENTRIES_PER_WINDOW;
+    },
 
-export const entryLimit = {
-  allow(ip: string) {
-    const entries = (entriesByIp.get(ip) ?? 0) + 1;
-    entriesByIp.set(ip, entries);
-    return entries <= MAX_ENTRIES_PER_WINDOW;
-  },
+    reset() {
+      entriesByIp.clear();
+    },
+  };
+  setInterval(limit.reset, WINDOW_MS).unref();
+  return limit;
+}
 
-  reset() {
-    entriesByIp.clear();
-  },
-};
+export type EntryLimit = ReturnType<typeof createEntryLimit>;
 
-setInterval(entryLimit.reset, WINDOW_MS).unref();
+export const entryLimit = createEntryLimit();
+export const seatLimit = createEntryLimit();

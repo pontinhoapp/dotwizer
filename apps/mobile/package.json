@@ -47,7 +47,6 @@
   },
   "devDependencies": {
     "@fontsource/jost": "^5.3.0",
-    "@fontsource/oswald": "^5.3.0",
     "@fontsource/rokkitt": "^5.3.0",
     "@fontsource/sancreek": "^5.3.0",
     "@types/aes-js": "^3.1.4",

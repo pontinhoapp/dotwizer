@@ -11,9 +11,9 @@ import { fonts } from "@/shared/theme/fonts";
 import profile from "@/messages/profile.json";
 import { typedError } from "./useProfileSetup";
 
-type SaveProps = { saving: boolean; error: string };
+type SaveProps = { saving: boolean; error: string; onCancel: () => void };
 
-export function NicknameSheet({ current, saving, error, onSave }: SaveProps & { current: string; onSave: (nickname: string) => void }) {
+export function NicknameSheet({ current, saving, error, onSave, onCancel }: SaveProps & { current: string; onSave: (nickname: string) => void }) {
   const [nickname, setNickname] = useState(current);
   const [left, setLeft] = useState(false);
   const valid = nicknameSchema.safeParse(nickname).success;
@@ -43,11 +43,12 @@ export function NicknameSheet({ current, saving, error, onSave }: SaveProps & { 
       </View>
       <ErrorLine text={error} />
       <Button title={saving ? profile.saving : profile.save} onPress={save} disabled={!canSave} loading={saving} />
+      <Button title={profile.cancel} onPress={onCancel} variant="secondary" disabled={saving} />
     </>
   );
 }
 
-export function PhoneSheet({ current, saving, error, onSave }: SaveProps & { current: string; onSave: (phone: string) => void }) {
+export function PhoneSheet({ current, saving, error, onSave, onCancel }: SaveProps & { current: string; onSave: (phone: string) => void }) {
   const [input, setInput] = useState(() => toPhoneInput(current));
   const phone = toPhone(input);
   const canSave = phoneSchema.safeParse(phone).success && !saving;
@@ -64,6 +65,7 @@ export function PhoneSheet({ current, saving, error, onSave }: SaveProps & { cur
       <PhoneField value={input} onChange={setInput} onSubmitEditing={save} autoFocus />
       <ErrorLine text={error} />
       <Button title={saving ? profile.saving : profile.save} onPress={save} disabled={!canSave} loading={saving} />
+      <Button title={profile.cancel} onPress={onCancel} variant="secondary" disabled={saving} />
     </>
   );
 }

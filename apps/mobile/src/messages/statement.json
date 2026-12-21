@@ -1,0 +1,22 @@
+{
+  "title": "Extrato",
+  "hint": "Fichas, jogos e bônus de cada dia",
+  "today": "Hoje",
+  "yesterday": "Ontem",
+  "dailyBonus": "Check-in diário",
+  "purchase": "Compra de fichas",
+  "match": "Jogo #{number}",
+  "matchDetail": "Mesa {table} · {rounds}",
+  "oneRound": "1 rodada",
+  "rounds": "{count} rodadas",
+  "round": "Rodada {number}",
+  "ante": "Entrada",
+  "anteRefund": "Entrada devolvida",
+  "pot": "Bolo da partida",
+  "winBonus": "Bônus de vitória",
+  "more": "Ver dias anteriores",
+  "loading": "Carregando…",
+  "empty": "Nenhum movimento ainda.",
+  "emptyHint": "Check-in, compras e jogos online aparecem aqui, separados por dia. O treino e as salas com amigos não mexem nas suas fichas.",
+  "loadFailed": "Não foi possível carregar o extrato."
+}

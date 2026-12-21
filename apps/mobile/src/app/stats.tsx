@@ -1,6 +1,6 @@
-import { EmptyScreen } from "@/shared/ui/EmptyScreen";
-import home from "@/messages/home.json";
+import { router } from "expo-router";
+import { StatsScreen } from "@/features/stats/StatsScreen";
 
 export default function Stats() {
-  return <EmptyScreen title={home.stats} />;
+  return <StatsScreen onPlay={() => router.push("/lobby")} />;
 }

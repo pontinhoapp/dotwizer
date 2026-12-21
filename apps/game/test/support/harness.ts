@@ -3,7 +3,7 @@ import { ColyseusTestServer, boot } from "@colyseus/testing";
 import { matchMaker } from "colyseus";
 import { cardById, type Game } from "@pontinho/rules";
 import { createServer } from "../../src/createServer.js";
-import { CLIENT_IP_HEADER, entryLimit } from "../../src/rooms/pontinho/entryLimit.js";
+import { CLIENT_IP_HEADER, entryLimit, seatLimit } from "../../src/rooms/pontinho/entryLimit.js";
 import type { PontinhoRoom } from "../../src/rooms/pontinho/PontinhoRoom.js";
 import { FakeGameApi, statusOf } from "./fakeGameApi.js";
 
@@ -102,6 +102,7 @@ export function setupServer() {
     await server.cleanup();
     api.reset();
     entryLimit.reset();
+    seatLimit.reset();
   });
 
   async function connectWith(room: PontinhoRoom, token: string, options: object) {
@@ -124,9 +125,7 @@ export function setupServer() {
     for (const name of names) {
       clients.push(await connect(room, name, options));
     }
-    if (names.length < 4) {
-      advance(room, 10_000);
-    }
+    advance(room, 10_000);
     await room.waitForNextPatch();
     const current = required(clients.find((client) => client.sessionId === room.state.currentTurn));
     const others = clients.filter((client) => client !== current);
@@ -147,10 +146,18 @@ export function setupServer() {
     return server.sdk.reconnect(reconnectionToken);
   }
 
-  function getTables(token?: string) {
+  function get(path: string, token?: string) {
     const authorization = token ? { authorization: `Bearer ${token}` } : {};
-    return server.http.get("/tables", { headers: { [CLIENT_IP_HEADER]: CLIENT_IP, ...authorization } });
+    return server.http.get(path, { headers: { [CLIENT_IP_HEADER]: CLIENT_IP, ...authorization } });
   }
 
-  return { api, connect, connectWith, createRoom, getTables, joinByCode, joinOrCreate, reconnect, startMatchWith };
+  function getTables(token?: string) {
+    return get("/tables", token);
+  }
+
+  function getSeat(token?: string) {
+    return get("/seat", token);
+  }
+
+  return { api, connect, connectWith, createRoom, getSeat, getTables, joinByCode, joinOrCreate, reconnect, startMatchWith };
 }

@@ -198,7 +198,7 @@ describe("internal routes", () => {
   });
 
   describe("start match", () => {
-    it("stores the starting balances and charges nothing", async () => {
+    it("stores the starting balances and charges 10% of the table from each player", async () => {
       const { playerIds, response } = await startMatch({ table: 2, balances: [5000, 7000, 9000] });
 
       assert.strictEqual(response.statusCode, 201);
@@ -209,8 +209,9 @@ describe("internal routes", () => {
         body.players.map(({ userId, startBalance }: { userId: string; startBalance: number }) => [userId, startBalance]).sort(),
         [[playerIds[0], 5000], [playerIds[1], 7000], [playerIds[2], 9000]].sort(),
       );
-      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: playerIds[1] }) }), 7000);
-      assert.strictEqual(await testPrisma.walletEntry.count(), 3);
+      assert.strictEqual(body.ante, 500);
+      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: playerIds[1] }) }), 6500);
+      assert.strictEqual(await testPrisma.walletEntry.count({ where: { type: "ANTE" } }), 3);
     });
 
     it("refuses when someone does not have the minimum balance of the table", async () => {
@@ -299,9 +300,9 @@ describe("internal routes", () => {
 
       assert.strictEqual(response.statusCode, 200);
       const byUser = Object.fromEntries(response.json().players.map((player: { userId: string }) => [player.userId, player]));
-      assert.deepStrictEqual(byUser[ana], { userId: ana, startBalance: 5000, result: 150, deficit: 0, balance: 5150 });
-      assert.deepStrictEqual(byUser[bia], { userId: bia, startBalance: 5000, result: -50, deficit: 0, balance: 4950 });
-      assert.deepStrictEqual(byUser[caio], { userId: caio, startBalance: 5000, result: -100, deficit: 0, balance: 4900 });
+      assert.deepStrictEqual(byUser[ana], { userId: ana, startBalance: 5000, result: -350, deficit: 0, balance: 4650 });
+      assert.deepStrictEqual(byUser[bia], { userId: bia, startBalance: 5000, result: -550, deficit: 0, balance: 4450 });
+      assert.deepStrictEqual(byUser[caio], { userId: caio, startBalance: 5000, result: -600, deficit: 0, balance: 4400 });
       assert.strictEqual(response.json().lastRound, 1);
     });
 
@@ -314,8 +315,8 @@ describe("internal routes", () => {
 
       assert.strictEqual(second.statusCode, 200);
       assert.deepStrictEqual(second.json(), first.json());
-      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: bia }) }), 4950);
-      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: caio }) }), 5000);
+      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: bia }) }), 4450);
+      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: caio }) }), 4500);
       assert.strictEqual(await testPrisma.walletEntry.count({ where: { type: "ROUND_PAYMENT" } }), 1);
     });
 
@@ -326,7 +327,7 @@ describe("internal routes", () => {
       const responses = await Promise.all([round(matchId, body), round(matchId, body), round(matchId, body)]);
 
       assert.deepStrictEqual(responses.map(({ statusCode }) => statusCode), [200, 200, 200]);
-      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: bia }) }), 4950);
+      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: bia }) }), 4450);
       assert.strictEqual(await testPrisma.walletEntry.count({ where: { type: "ROUND_PAYMENT" } }), 1);
     });
 
@@ -337,12 +338,12 @@ describe("internal routes", () => {
       const second = await round(matchId, { roundNumber: 2, winnerId: bia, losers: [{ userId: caio, handPoints: 300 }] });
 
       const afterFirst = Object.fromEntries(first.json().players.map((player: { userId: string }) => [player.userId, player]));
-      assert.deepStrictEqual(afterFirst[bia], { userId: bia, startBalance: 1000, result: -1000, deficit: 500, balance: 0 });
+      assert.deepStrictEqual(afterFirst[bia], { userId: bia, startBalance: 1000, result: -1000, deficit: 600, balance: 0 });
       const afterSecond = Object.fromEntries(second.json().players.map((player: { userId: string }) => [player.userId, player]));
-      assert.deepStrictEqual(afterSecond[bia], { userId: bia, startBalance: 1000, result: -1000, deficit: 200, balance: 0 });
+      assert.deepStrictEqual(afterSecond[bia], { userId: bia, startBalance: 1000, result: -1000, deficit: 300, balance: 0 });
       assert.strictEqual(await ledgerBalance({ account: HOUSE_ACCOUNT }), -3000 + 300);
       assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: bia }) }), 0);
-      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: caio }) }), 700);
+      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: caio }) }), 600);
     });
 
     it("keeps every balance non-negative and the books balanced after many rounds", async () => {
@@ -412,7 +413,7 @@ describe("internal routes", () => {
 
       assert.strictEqual(response.statusCode, 409);
       assert.strictEqual(response.json().code, "insufficientBalance");
-      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: bia }) }), 400);
+      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: bia }) }), 300);
       assert.strictEqual((await testPrisma.match.findUniqueOrThrow({ where: { id: matchId } })).lastRound, 0);
     });
   });
@@ -438,10 +439,12 @@ describe("internal routes", () => {
         deficitCleared: 0,
         deficit: 0,
         winBonus: 50,
-        result: 50,
-        finalBalance: 5100,
+        ante: 500,
+        pot: 1500,
+        result: 1050,
+        finalBalance: 6100,
       });
-      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: ana }) }), 5100);
+      assert.strictEqual(await ledgerBalance({ account: userAccount({ userId: ana }) }), 6100);
     });
 
     it("pays the bonus only once when the match is finished twice", async () => {
@@ -479,7 +482,7 @@ describe("internal routes", () => {
       assert.strictEqual(history.status, "FINISHED");
       const winner = history.players.find((player: { userId: string }) => player.userId === ana);
       assert.strictEqual(winner.winBonus, 0);
-      assert.strictEqual(winner.finalBalance, 5000);
+      assert.strictEqual(winner.finalBalance, 6000);
       assert.strictEqual(await testPrisma.walletEntry.count({ where: { type: "WIN_BONUS" } }), 0);
     });
 
@@ -519,6 +522,75 @@ describe("internal routes", () => {
       const unknown = await post(`/internal/matches/${randomUUID()}/finish`, { winnerId: null, awardWinBonus: false });
 
       assert.deepStrictEqual([stranger.statusCode, unknown.statusCode], [422, 404]);
+    });
+  });
+
+  describe("ante and pot", () => {
+    function balanceOf(userId: string) {
+      return ledgerBalance({ account: userAccount({ userId }) });
+    }
+
+    async function balancesOf(userIds: string[]) {
+      return Promise.all(userIds.map(balanceOf));
+    }
+
+    it("gives the whole pot to the winner, with 3 and with 4 players", async () => {
+      for (const balances of [[5000, 5000, 5000], [5000, 5000, 5000, 5000]]) {
+        const { playerIds, matchId } = await startMatch({ table: 1, balances });
+        assert.deepStrictEqual(await balancesOf(playerIds), balances.map(() => 4900));
+
+        await post(`/internal/matches/${matchId}/finish`, { winnerId: playerIds[0], awardWinBonus: false });
+
+        const [winner, ...others] = await balancesOf(playerIds);
+        assert.strictEqual(winner, 4900 + 100 * balances.length);
+        assert.deepStrictEqual(others, others.map(() => 4900));
+        assert.strictEqual(await ledgerBalance({ account: `pot:${matchId}` }), 0);
+      }
+    });
+
+    it("returns the ante to everyone when nobody wins", async () => {
+      const { playerIds, matchId } = await startMatch({ table: 1, balances: [5000, 5000, 5000] });
+
+      const response = await post(`/internal/matches/${matchId}/finish`, { winnerId: null, awardWinBonus: false });
+
+      assert.deepStrictEqual(await balancesOf(playerIds), [5000, 5000, 5000]);
+      assert.deepStrictEqual(
+        response.json().players.map(({ ante, pot, result }: { ante: number; pot: number; result: number }) => [ante, pot, result]),
+        [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
+      );
+    });
+
+    it("keeps the ante of an eliminated player in the pot", async () => {
+      const { playerIds: [ana, bia], matchId } = await startMatch({ table: 1, balances: [5000, 5000, 5000] });
+      await post(`/internal/matches/${matchId}/eliminations`, { userId: bia });
+
+      await post(`/internal/matches/${matchId}/finish`, { winnerId: ana, awardWinBonus: false });
+
+      assert.deepStrictEqual(await balancesOf([ana, bia]), [5200, 4900]);
+    });
+
+    it("pays the pot only once when finishes repeat or arrive together, and keeps the books balanced", async () => {
+      const { playerIds: [ana], matchId } = await startMatch({ table: 1, balances: [5000, 5000, 5000] });
+      const finish = () => post(`/internal/matches/${matchId}/finish`, { winnerId: ana, awardWinBonus: true });
+
+      await Promise.all([finish(), finish()]);
+      await finish();
+
+      assert.strictEqual(await testPrisma.walletEntry.count({ where: { type: "POT" } }), 1);
+      const total = Object.values(await allBalances()).reduce((sum, value) => sum + value, 0);
+      assert.strictEqual(total, 0);
+    });
+
+    it("finishes a match opened before the ante existed, without a pot", async () => {
+      const [ana, bia] = [await seedUser({ balance: 5000 }), await seedUser({ balance: 5000 })];
+      const { id: matchId } = await testPrisma.match.create({
+        data: { tableId: 1, pointValue: 1, players: { create: [ana, bia].map((userId) => ({ userId, startBalance: 5000 })) } },
+      });
+
+      const response = await post(`/internal/matches/${matchId}/finish`, { winnerId: ana, awardWinBonus: false });
+
+      assert.strictEqual(response.statusCode, 200);
+      assert.deepStrictEqual(await balancesOf([ana, bia]), [5000, 5000]);
     });
   });
 
@@ -599,9 +671,9 @@ describe("internal routes", () => {
       const finished = await post(`/internal/matches/${matchId}/finish`, { winnerId: ana, awardWinBonus: true });
 
       const summaries = Object.fromEntries(finished.json().players.map((player: { userId: string }) => [player.userId, player]));
-      assert.strictEqual(summaries[bia].finalBalance, 4700);
-      assert.strictEqual(summaries[ana].finalBalance, 5310);
-      assert.strictEqual(summaries[caio].finalBalance, 5000);
+      assert.strictEqual(summaries[bia].finalBalance, 4600);
+      assert.strictEqual(summaries[ana].finalBalance, 5510);
+      assert.strictEqual(summaries[caio].finalBalance, 4900);
     });
 
     it("does not accept an eliminated player as the winner and keeps the match open", async () => {

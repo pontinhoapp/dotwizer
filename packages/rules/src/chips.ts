@@ -10,6 +10,12 @@ export const CHIP_TABLES: ChipTable[] = [
   { id: 7, minimumBalance: 200_000, pointValue: 200 },
 ];
 
+const ANTE_SHARE = 10;
+
+export function tableAnte({ minimumBalance }: ChipTable) {
+  return minimumBalance / ANTE_SHARE;
+}
+
 export const WIN_BONUS_POINTS = 10;
 export const DAILY_BONUS = 100;
 

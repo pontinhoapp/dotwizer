@@ -1,0 +1,18 @@
+{
+  "scope": "Partidas online e com amigos. O treino não conta.",
+  "matches": "Partidas",
+  "wins": "Vitórias",
+  "winRate": "Aproveitamento",
+  "winStreak": "Vitórias seguidas",
+  "bestWinStreak": "Melhor sequência",
+  "recent": "Últimas partidas",
+  "won": "Vitória",
+  "lost": "Derrota",
+  "online": "Online",
+  "friends": "Com amigos",
+  "chips": "{chips} fichas",
+  "empty": "Você ainda não terminou nenhuma partida.",
+  "emptyHint": "Jogue online ou com amigos, e o seu desempenho aparece aqui.",
+  "play": "Jogar",
+  "loadFailed": "Não foi possível carregar as suas estatísticas."
+}

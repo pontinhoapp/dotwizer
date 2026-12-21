@@ -27,6 +27,8 @@ const ICONS = {
   pix: { ios: "qrcode", material: "qr_code_2" },
   star: { ios: "star.fill", material: "star" },
   settings: { ios: "gearshape", material: "settings" },
+  cards: { ios: "suit.spade", material: "playing_cards" },
+  statement: { ios: "list.bullet.rectangle", material: "receipt_long" },
   stats: { ios: "chart.bar", material: "bar_chart" },
   help: { ios: "questionmark.circle", material: "help" },
   palette: { ios: "paintpalette", material: "palette" },

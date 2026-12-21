@@ -26,4 +26,4 @@ Os testes da API exigem o Postgres do Docker e apagam os dados do banco local de
 
 ## Documentação
 
-Índice em [docs/README.md](docs/README.md): [regras de negócio](docs/business-rules.md), [stack](docs/stack.md), [deploy](docs/deploy.md), `docs/jogo` e `docs/telas`. Um teste do `api-contract` confere as tabelas de erro em `docs/`.
+Índice em [docs/README.md](docs/README.md): [regras de negócio](docs/BUSINESS-RULES.md), [arquitetura](docs/ARCHITECTURE.md), [deploy](docs/DEPLOY.md), [pendente](docs/PENDENTE.md), `docs/jogo` e `docs/telas`. Um teste do `api-contract` confere as tabelas de erro em `docs/`.

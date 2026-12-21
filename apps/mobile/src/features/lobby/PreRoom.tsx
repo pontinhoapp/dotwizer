@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { MAX_PLAYERS, type CreateOptions } from "@pontinho/protocol";
-import { CHIP_TABLES } from "@pontinho/rules";
+import { useQueryClient } from "@tanstack/react-query";
+import { MAX_PLAYERS, type CreateOptions, type TableListing } from "@pontinho/protocol";
+import { CHIP_TABLES, tableAnte } from "@pontinho/rules";
+import { formatChips } from "@/shared/format/numbers";
 import { tableTitle } from "@/shared/format/tableTitle";
 import type { CardStyleName } from "@/shared/cards/Card";
 import { useCardStyle } from "@/shared/cards/useCardStyle";
@@ -11,18 +13,28 @@ import { Sheet } from "@/shared/ui/Sheet";
 import { colors } from "@/shared/theme/colors";
 import { fonts } from "@/shared/theme/fonts";
 import lobby from "@/messages/lobby.json";
+import { SeatStatus } from "./SeatStatus";
 import { TableList } from "./TableList";
-import { useTables } from "./useTables";
+import { TABLES_QUERY_KEY, useTables } from "./useTables";
 
 export type LobbyChoice = CreateOptions & { cardStyle: CardStyleName };
 
-type Props = { balance: number; connecting: boolean; error: string; onConfirm: (choice: LobbyChoice) => void };
+type Seat = { tableId: number; players: TableListing["players"]; lockSeconds: number; countdownSeconds: number };
 
-export function PreRoom({ balance, connecting, error, onConfirm }: Props) {
+type Props = { balance: number; connecting: boolean; error: string; seat?: Seat; onConfirm: (choice: LobbyChoice) => void; onLeave: () => void };
+
+export function PreRoom({ balance, connecting, error, seat, onConfirm, onLeave }: Props) {
   const [chosenTableId, setChosenTableId] = useState<number>();
   const [confirmingTableId, setConfirmingTableId] = useState<number>();
   const { cardStyle } = useCardStyle();
-  const tables = useTables();
+  const confirmingTable = CHIP_TABLES.find(({ id }) => id === confirmingTableId);
+  const tables = useTables({ paused: seat !== undefined });
+  const queryClient = useQueryClient();
+
+  function leaveTable() {
+    onLeave();
+    queryClient.invalidateQueries({ queryKey: TABLES_QUERY_KEY });
+  }
 
   function enter() {
     if (confirmingTableId === undefined) {
@@ -44,7 +56,8 @@ export function PreRoom({ balance, connecting, error, onConfirm }: Props) {
           listings={tables.tables}
           balance={balance}
           seatingId={connecting ? chosenTableId : undefined}
-          disabled={connecting}
+          seated={seat && { ...seat, status: <SeatStatus lockSeconds={seat.lockSeconds} countdownSeconds={seat.countdownSeconds} onLeave={leaveTable} /> }}
+          disabled={connecting || seat !== undefined}
           onSit={setConfirmingTableId}
         />
       </View>
@@ -53,7 +66,7 @@ export function PreRoom({ balance, connecting, error, onConfirm }: Props) {
         <Text accessibilityRole="header" style={styles.sheetTitle}>
           {lobby.enterTitle.replace("{table}", tableTitle(confirmingTableId ?? 0))}
         </Text>
-        <Text style={styles.sheetMessage}>{lobby.enterMessage}</Text>
+        <Text style={styles.sheetMessage}>{lobby.enterMessage.replace("{ante}", confirmingTable ? formatChips(tableAnte(confirmingTable)) : "")}</Text>
         <Button title={lobby.enter} onPress={enter} />
         <Button title={lobby.cancel} onPress={() => setConfirmingTableId(undefined)} variant="secondary" />
       </Sheet>

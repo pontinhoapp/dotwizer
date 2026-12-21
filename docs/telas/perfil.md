@@ -1,8 +1,8 @@
 # Perfil
 
-Aberto pelo menu (Perfil). Mostra a foto, o apelido e as fichas; os dados pessoais travados, com o CPF mascarado; o e-mail, só para leitura, o celular, editável, e o endereço, opcional e editável; e o Sair e o Excluir conta.
+Aberto pelo menu (Perfil). Mostra a foto, o apelido e as fichas; um card por categoria, que abre a própria tela: Informações pessoais (`/personal-info`), Estatísticas (`/stats`), Extrato (`/statement`) e Configurações (`/settings`); e o Sair e o Excluir conta. Informações pessoais traz nome, CPF mascarado, nascimento e e-mail, só para leitura e com cadeado, e o celular e o endereço, este opcional, com "Alterar". (Lucas, 20/12/2026)
 
-Código: `apps/mobile/src/app/profile.tsx` e `apps/mobile/src/features/profile/` (`ProfileScreen.tsx`, `ProfileSheets.tsx`, `AddressSheet.tsx`, `useProfileUpdate.ts` e `useDeleteAccount.ts`); na API, `apps/api/src/modules/profile/` e `apps/api/src/modules/auth/auth.service.ts`.
+Código: `apps/mobile/src/app/profile.tsx`, `apps/mobile/src/app/personal-info.tsx` e `apps/mobile/src/features/profile/` (`ProfileScreen.tsx`, `PersonalInfoScreen.tsx`, `ProfileSheets.tsx`, `AddressSheet.tsx`, `useProfileUpdate.ts` e `useDeleteAccount.ts`); na API, `apps/api/src/modules/profile/` e `apps/api/src/modules/auth/auth.service.ts`.
 
 ## Chamadas
 

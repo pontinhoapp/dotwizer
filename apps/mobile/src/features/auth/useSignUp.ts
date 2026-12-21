@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAuthApiError } from "@supabase/supabase-js";
 import { profileQueryOptions } from "@/shared/api/profile";
+import { clearSignUpDraft, readSignUpDraft, updateSignUpDraft } from "@/shared/api/signUpDraft";
 import { supabase } from "@/shared/supabase/client";
 import errors from "@/messages/errors.json";
 import { authErrorText, useEmailLogin } from "./useEmailLogin";
@@ -22,6 +23,7 @@ async function savePassword(password: string) {
 
 export function useSignUp({ onReady, onExistingAccount }: Props) {
   const queryClient = useQueryClient();
+  const [draftEmail] = useState(() => readSignUpDraft().email);
   const [accountFilled, setAccountFilled] = useState(false);
   const prepare = useMutation({
     mutationFn: async (password: string) => {
@@ -32,10 +34,20 @@ export function useSignUp({ onReady, onExistingAccount }: Props) {
       await savePassword(password);
       return { existingAccount: false };
     },
-    onSuccess: ({ existingAccount }) => (existingAccount ? onExistingAccount() : onReady()),
+    onSuccess: ({ existingAccount }) => {
+      if (existingAccount) {
+        clearSignUpDraft();
+        onExistingAccount();
+        return;
+      }
+      onReady();
+    },
   });
-  const login = useEmailLogin({ hold: "signUp", onVerified: (password) => prepare.mutate(password) });
+  const login = useEmailLogin({ initialEmail: draftEmail, hold: "signUp", onVerified: (password) => prepare.mutate(password) });
+  const { email } = login;
   const canContinue = login.email.trim().length > 0 && login.password.length >= PASSWORD_MIN_LENGTH && !prepare.isPending;
+
+  useEffect(() => updateSignUpDraft({ email }), [email]);
 
   function currentStep(): SignUpStep {
     if (login.verified) {

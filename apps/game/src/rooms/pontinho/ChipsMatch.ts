@@ -3,7 +3,7 @@ import { openMatches } from "./openMatches.js";
 
 export type ChipsSeat = { playerId: string; userId: string };
 export type ChipsFinance = { playerId: string; result: number; deficit: number; balance: number };
-export type OpenedChipsMatch = { matchId: string; pointValue: number; finances: ChipsFinance[] };
+export type OpenedChipsMatch = { matchId: string; pointValue: number; pot: number; finances: ChipsFinance[] };
 export type RoundLoser = { playerId: string; handPoints: number };
 export type RoundResult = { winnerId: string; losers: RoundLoser[] };
 export type MatchResult = { winnerId: string | null; awardWinBonus: boolean };
@@ -38,8 +38,8 @@ export class ChipsMatch {
         const match = await this.api.startMatch({ table: this.table, playerIds: userIds });
         this.matchId = match.matchId;
         await openMatches.registerMatch(match.matchId, this.roomId);
-        const finances = match.players.map(({ userId, startBalance }) => ({ playerId: this.playerIdOf(userId), result: 0, deficit: 0, balance: startBalance }));
-        return { matchId: match.matchId, pointValue: match.pointValue, finances };
+        const finances = match.players.map(({ userId, startBalance }) => ({ playerId: this.playerIdOf(userId), result: -match.ante, deficit: 0, balance: startBalance - match.ante }));
+        return { matchId: match.matchId, pointValue: match.pointValue, pot: match.ante * match.players.length, finances };
       } finally {
         await openMatches.clearStarting(userIds);
       }

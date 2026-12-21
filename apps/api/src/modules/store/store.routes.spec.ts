@@ -4,7 +4,6 @@ import { createTestApp } from "../../../test/support/test-app.ts";
 import type { TestApp } from "../../../test/support/test-app.ts";
 import { testPrisma } from "../../../test/support/test-database.ts";
 import { HOUSE_ACCOUNT, userAccount } from "../wallet/accounts.ts";
-import { TEST_PAYMENT_DELAY_MS } from "./payment/test-payment-provider.ts";
 
 describe("store routes", () => {
   let testApp: TestApp;
@@ -28,13 +27,8 @@ describe("store routes", () => {
     return testApp.app.inject({ method: "GET", url: `/store/purchases/${id}`, headers });
   }
 
-  function payTestPurchases() {
-    testApp.clock.now = new Date(testApp.clock.now.getTime() + TEST_PAYMENT_DELAY_MS);
-  }
-
   async function buyAndPay(headers: { authorization: string }, quantity: number, idempotencyKey?: string) {
     const purchase = (await buy(headers, quantity, idempotencyKey)).json();
-    payTestPurchases();
     return getPurchase(headers, purchase.id);
   }
 
@@ -84,20 +78,13 @@ describe("store routes", () => {
   });
 
   describe("purchase", () => {
-    it("leaves the purchase pending with a test pix and credits the chips once the test payment is confirmed", async () => {
+    it("approves the test purchase and credits the chips right away, without a pix", async () => {
       const { userId, headers } = await testApp.signIn();
 
       const response = await buy(headers, 2000);
-      const pending = response.json();
-      const stillPending = (await getPurchase(headers, pending.id)).json();
-      payTestPurchases();
-      const purchase = (await getPurchase(headers, pending.id)).json();
+      const purchase = response.json();
 
       assert.strictEqual(response.statusCode, 201);
-      assert.strictEqual(pending.status, "PENDING");
-      assert.strictEqual(pending.pix.copyPaste, `DOTWIZER-PIX-TESTE-${pending.id}`);
-      assert.match(pending.pix.qrCode, /^data:image\/png;base64,/);
-      assert.strictEqual(stillPending.status, "PENDING");
       assert.strictEqual(purchase.status, "PAID");
       assert.strictEqual(purchase.pix, null);
       assert.strictEqual(purchase.quantity, 2000);
@@ -108,6 +95,24 @@ describe("store routes", () => {
       assert.strictEqual(entry.fromAccount, HOUSE_ACCOUNT);
       assert.strictEqual(entry.toAccount, userAccount({ userId }));
       assert.strictEqual(entry.type, "PURCHASE");
+    });
+
+    it("shows the pix of a purchase still pending and credits it when the payment is confirmed", async () => {
+      const { userId, headers } = await testApp.signIn();
+      await balanceOf(headers);
+      const { id } = await testPrisma.purchase.create({
+        data: { userId, quantity: 1000, amountCents: 250_000, provider: "TEST", pixCopyPaste: "PIX-1" },
+      });
+
+      const pending = (await getPurchase(headers, id)).json();
+      await testPrisma.purchase.update({ where: { id }, data: { providerTransactionId: "tx-1" } });
+      const paid = (await getPurchase(headers, id)).json();
+
+      assert.strictEqual(pending.status, "PENDING");
+      assert.strictEqual(pending.pix.copyPaste, "PIX-1");
+      assert.match(pending.pix.qrCode, /^data:image\/png;base64,/);
+      assert.deepStrictEqual([paid.status, paid.pix], ["PAID", null]);
+      assert.strictEqual(await balanceOf(headers), 1000);
     });
 
     it("shows the purchase in the statement", async () => {
@@ -203,15 +208,10 @@ describe("store routes", () => {
 
       const first = await buy(headers, 2000, key);
       const second = await buy(headers, 2000, key);
-      await getPurchase(headers, first.json().id);
-      payTestPurchases();
-      await getPurchase(headers, first.json().id);
-      const afterPaid = await buy(headers, 2000, key);
 
       assert.strictEqual(second.statusCode, 201);
       assert.deepStrictEqual(second.json(), first.json());
-      assert.strictEqual(afterPaid.json().id, first.json().id);
-      assert.strictEqual(afterPaid.json().status, "PAID");
+      assert.strictEqual(second.json().status, "PAID");
       assert.strictEqual(await balanceOf(headers), 2000);
       assert.strictEqual(await testPrisma.purchase.count(), 1);
       assert.strictEqual(await testPrisma.walletEntry.count({ where: { type: "PURCHASE" } }), 1);
@@ -225,8 +225,6 @@ describe("store routes", () => {
 
       assert.deepStrictEqual(responses.map(({ statusCode }) => statusCode), [201, 201, 201]);
       assert.strictEqual(new Set(responses.map((response) => response.json().id)).size, 1);
-      payTestPurchases();
-      await Promise.all([getPurchase(headers, responses[0].json().id), getPurchase(headers, responses[0].json().id)]);
       assert.strictEqual(await balanceOf(headers), 1000);
       assert.strictEqual(await testPrisma.purchase.count(), 1);
     });

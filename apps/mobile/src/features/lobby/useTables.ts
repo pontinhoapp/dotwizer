@@ -8,6 +8,7 @@ import { SERVER_URL } from "@/shared/config/env";
 import errors from "@/messages/errors.json";
 
 const REFRESH_MS = 5000;
+export const TABLES_QUERY_KEY = ["tables"];
 
 async function fetchTables(): Promise<TablesResponse> {
   const headers = { Authorization: `Bearer ${await getAccessToken()}` };
@@ -29,9 +30,9 @@ async function fetchTables(): Promise<TablesResponse> {
   return response.json();
 }
 
-export function useTables() {
+export function useTables({ paused }: { paused: boolean }) {
   const isFocused = useIsFocused();
-  const query = useQuery({ queryKey: ["tables"], queryFn: fetchTables, retry: false, refetchInterval: REFRESH_MS, subscribed: isFocused });
+  const query = useQuery({ queryKey: TABLES_QUERY_KEY, queryFn: fetchTables, retry: false, refetchInterval: paused ? false : REFRESH_MS, subscribed: isFocused });
 
   return { tables: query.data?.tables, error: query.error?.message ?? "" };
 }

@@ -1,6 +1,7 @@
 export const HOUSE_ACCOUNT = "house";
 
 const USER_ACCOUNT_PREFIX = "user:";
+const POT_ACCOUNT_PREFIX = "pot:";
 
 interface UserAccountInput {
   userId: string;
@@ -8,6 +9,10 @@ interface UserAccountInput {
 
 export function userAccount({ userId }: UserAccountInput): string {
   return `${USER_ACCOUNT_PREFIX}${userId}`;
+}
+
+export function potAccount({ matchId }: { matchId: string }): string {
+  return `${POT_ACCOUNT_PREFIX}${matchId}`;
 }
 
 export function userIdOfAccount({ account }: { account: string }): string | null {

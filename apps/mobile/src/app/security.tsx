@@ -23,7 +23,7 @@ export default function Security() {
         <Icon name="chevron" size={18} color={colors.faint} />
       </Pressable>
       <Sheet visible={changingPassword} onClose={close}>
-        <PasswordSheet onSaved={close} />
+        <PasswordSheet onSaved={close} onCancel={close} />
       </Sheet>
     </Screen>
   );

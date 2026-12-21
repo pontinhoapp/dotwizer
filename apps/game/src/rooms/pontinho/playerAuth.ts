@@ -54,8 +54,8 @@ function logEntryFailure(error: unknown) {
   log("Falha ao consultar o jogador na API:", describeFailure(error));
 }
 
-export async function enter(gameApi: GameApi, accessToken: string, table: number | undefined, ip: string) {
-  if (!entryLimit.allow(ip)) {
+export async function enter(gameApi: GameApi, accessToken: string, table: number | undefined, ip: string, limit = entryLimit) {
+  if (!limit.allow(ip)) {
     throw refuse("tooManyRequests");
   }
   try {

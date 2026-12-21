@@ -10,6 +10,10 @@ function seatKey(userId: string) {
   return `pontinho:seat:${userId}`;
 }
 
+function roomKey(userId: string) {
+  return `pontinho:room:${userId}`;
+}
+
 function startingKey(userId: string) {
   return `pontinho:starting:${userId}`;
 }
@@ -37,6 +41,22 @@ export const openMatches = {
 
   clearStarting(userIds: string[]) {
     return remember("limpar a partida em abertura", () => Promise.all(userIds.map((userId) => matchMaker.presence.del(startingKey(userId)))));
+  },
+
+  registerRoom(userId: string, roomId: string) {
+    return remember("registrar a sala do jogador", () => matchMaker.presence.set(roomKey(userId), roomId));
+  },
+
+  forgetRoom(userId: string, roomId: string) {
+    return remember("esquecer a sala do jogador", async () => {
+      if ((await matchMaker.presence.get(roomKey(userId))) === roomId) {
+        await matchMaker.presence.del(roomKey(userId));
+      }
+    });
+  },
+
+  async activeRoomOf(userId: string): Promise<string | undefined> {
+    return (await matchMaker.presence.get(roomKey(userId))) ?? undefined;
   },
 
   keepSeat(userId: string, seat: OpenSeat) {

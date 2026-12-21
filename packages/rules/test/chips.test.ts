@@ -1,5 +1,5 @@
 import assert from "assert";
-import { brasiliaDay, CHIP_TABLES, settleRound, winBonus, type MatchFinance } from "../src/index.js";
+import { brasiliaDay, CHIP_TABLES, settleRound, tableAnte, winBonus, type MatchFinance } from "../src/index.js";
 
 function finance(playerId: string, startBalance: number, result = 0, deficit = 0): MatchFinance {
   return { playerId, startBalance, result, deficit };
@@ -160,5 +160,11 @@ describe("brasiliaDay", () => {
 
   it("crosses month and year boundaries", () => {
     assert.strictEqual(brasiliaDay(new Date("2027-01-01T01:00:00Z")), "2026-12-31");
+  });
+});
+
+describe("tableAnte: entrada de cada jogador", () => {
+  it("is 10% of the minimum of the table", () => {
+    assert.deepStrictEqual(CHIP_TABLES.map(tableAnte), [100, 500, 1_000, 2_000, 5_000, 10_000, 20_000]);
   });
 });

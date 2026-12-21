@@ -17,6 +17,7 @@ import {
   PontinhoState,
   PRACTICE_TABLE,
   takeDiscardMessageSchema,
+  type ActiveSeat,
   type Announcement,
   type ClientMessages,
   type Connection,
@@ -35,7 +36,10 @@ const NEXT_ROUND_DELAY_MS = 8_000;
 const BLUFF_MESSAGE_MS = 5_000;
 const TURN_MS = 30_000;
 const RETURN_MS = 15_000;
-const COUNTDOWN_MS = 10_000;
+const COUNTDOWN_SECONDS = 10;
+const SEAT_LOCK_SECONDS = 30;
+const WAITING_RECONNECTION_SECONDS = 10;
+const SECOND_MS = 1_000;
 const AUTOMATIC_TURN_MS = 3_000;
 const BOT_STEP_MS = 1_500;
 const BOT_GO_OUT_MS = 3_000;
@@ -71,6 +75,10 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
   private nextRoundTimer?: Delayed;
   private returnTimer?: Delayed;
   private countdownTimer?: Delayed;
+  private countdownTicker?: Delayed;
+  private lockTickers = new Map<string, Delayed>();
+  private droppedWhileWaiting = new Map<string, Client>();
+  private reservedTokens = new Map<string, string>();
   private withBots = false;
   private chips?: ChipsMatch | FriendsChips;
   private trainingFinances: MatchFinance[] = [];
@@ -95,7 +103,7 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
   async onCreate(options: unknown) {
     const parsed = createOptionsSchema.parse(options);
     if ("friends" in parsed) {
-      await this.openToFriends(parsed.seats, parsed.lifeJoker, parsed.table, parsed.centsPerPoint ?? 0);
+      await this.openToFriends(parsed.lifeJoker, parsed.table, parsed.centsPerPoint ?? 0);
       return;
     }
     this.withBots = parsed.bots;
@@ -105,11 +113,11 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
     this.state.lifeJoker = parsed.bots && parsed.lifeJoker;
   }
 
-  private async openToFriends(seats: number, lifeJoker: boolean, table: number, centsPerPoint: number) {
+  private async openToFriends(lifeJoker: boolean, table: number, centsPerPoint: number) {
     this.roomId = await newFriendsCode();
     await this.setPrivate();
-    this.maxClients = seats;
-    this.state.seats = seats;
+    this.maxClients = MAX_PLAYERS;
+    this.state.seats = MAX_PLAYERS;
     this.state.lifeJoker = lifeJoker;
     this.state.table = table;
     this.state.friends = true;
@@ -136,6 +144,9 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
     }
     this.addPlayer(client.sessionId, auth.name, auth.photoUrl, false);
     this.userIds.set(client.sessionId, auth.id);
+    if (!this.withBots) {
+      openMatches.registerRoom(auth.id, this.roomId);
+    }
     this.publishSeats();
 
     client.view = new StateView();
@@ -148,11 +159,13 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
     if (this.withBots) {
       this.addBots();
     }
-    if (this.state.players.size >= this.state.seats) {
+    const full = this.state.players.size >= this.state.seats;
+    if (full && (this.withBots || this.state.friends)) {
       this.startMatch();
       return;
     }
-    this.startCountdownWhenEnoughSeated();
+    this.lockSeat(client.sessionId);
+    this.startCountdownWhenEnoughSeated(full);
   }
 
   async onDispose() {
@@ -166,7 +179,11 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
   }
 
   async onDrop(client: Client) {
-    if (this.state.phase === "waiting" || this.state.phase === "ended") {
+    if (this.state.phase === "waiting") {
+      this.holdWaitingSeat(client);
+      return;
+    }
+    if (this.state.phase === "ended") {
       return;
     }
     const playerId = client.sessionId;
@@ -194,6 +211,8 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
   async onReconnect(client: Client) {
     const playerId = client.sessionId;
     this.reservations.delete(playerId);
+    this.reservedTokens.delete(playerId);
+    this.droppedWhileWaiting.delete(playerId);
     this.setConnection(playerId, "connected");
     this.apply(playerId, { type: "rejoinMatch" });
     this.restartTurnOf(playerId);
@@ -225,6 +244,78 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
     this.leaveForGood(client.sessionId);
   }
 
+  seatOf(userId: string): ActiveSeat | undefined {
+    const playerId = [...this.userIds].find(([, id]) => id === userId)?.[0];
+    const player = playerId && this.state.players.get(playerId);
+    if (!player || player.eliminated || this.state.phase === "ended") {
+      return undefined;
+    }
+    const client = this.clients.find(({ sessionId }) => sessionId === playerId);
+    const token = client?.reconnectionToken ?? this.reservedTokens.get(playerId);
+    if (!token) {
+      return undefined;
+    }
+    return { reconnectionToken: `${this.roomId}:${token}`, connected: client !== undefined, left: player.connection === "left" };
+  }
+
+  private seatIsLocked() {
+    return !this.withBots && !this.state.friends;
+  }
+
+  private lockSeat(playerId: string) {
+    const player = this.state.players.get(playerId);
+    if (!player || !this.seatIsLocked()) {
+      return;
+    }
+    const ticker = this.countSeconds(SEAT_LOCK_SECONDS, (seconds) => {
+      player.lockSeconds = seconds;
+      if (seconds === 0) {
+        this.unlockSeat(playerId);
+      }
+    });
+    this.lockTickers.set(playerId, ticker);
+  }
+
+  private unlockSeat(playerId: string) {
+    this.lockTickers.get(playerId)?.clear();
+    this.lockTickers.delete(playerId);
+  }
+
+  private countSeconds(seconds: number, show: (secondsLeft: number) => void) {
+    const endsAt = this.clock.elapsedTime + seconds * SECOND_MS;
+    show(seconds);
+    return this.clock.setInterval(() => show(Math.max(0, Math.ceil((endsAt - this.clock.elapsedTime) / SECOND_MS))), SECOND_MS);
+  }
+
+  private holdWaitingSeat(client: Client) {
+    const playerId = client.sessionId;
+    const player = this.state.players.get(playerId);
+    if (!player || this.withBots) {
+      return;
+    }
+    const reservation = this.reserveSeat(client);
+    if (!reservation) {
+      return;
+    }
+    this.setConnection(playerId, "reconnecting");
+    this.droppedWhileWaiting.set(playerId, client);
+    this.clock.setTimeout(() => this.giveUpWaitingSeat(playerId, reservation), Math.max(player.lockSeconds, WAITING_RECONNECTION_SECONDS) * SECOND_MS);
+  }
+
+  private giveUpWaitingSeat(playerId: string, reservation: Reservation) {
+    if (this.reservations.get(playerId) !== reservation) {
+      return;
+    }
+    if (this.game) {
+      this.leaveForGood(playerId);
+      return;
+    }
+    this.reservations.delete(playerId);
+    this.reservedTokens.delete(playerId);
+    this.droppedWhileWaiting.delete(playerId);
+    reservation.reject();
+  }
+
   private isEliminated(playerId: string) {
     return this.state.players.get(playerId)?.eliminated === true;
   }
@@ -236,6 +327,7 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
       return undefined;
     }
     this.reservations.set(client.sessionId, reservation);
+    this.reservedTokens.set(client.sessionId, client.reconnectionToken);
     return reservation;
   }
 
@@ -256,7 +348,7 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
   private async closeOpenMatch() {
     this.reservations.forEach((reservation) => reservation.reject());
     this.reservations.clear();
-    await Promise.all([...this.userIds.values()].map((userId) => openMatches.forgetSeat(userId)));
+    await Promise.all([...this.userIds.values()].flatMap((userId) => [openMatches.forgetSeat(userId), openMatches.forgetRoom(userId, this.roomId)]));
     if (this.state.matchId) {
       await openMatches.forgetMatch(this.state.matchId);
     }
@@ -347,13 +439,16 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
     }
   }
 
-  private startCountdownWhenEnoughSeated() {
-    if (this.withBots || this.state.friends || this.state.players.size < MIN_PLAYERS || this.state.countdownDuration > 0) {
+  private startCountdownWhenEnoughSeated(full: boolean) {
+    const counting = this.state.countdownSeconds > 0;
+    if (this.withBots || this.state.friends || this.state.players.size < MIN_PLAYERS || (counting && !full)) {
       return;
     }
-    this.state.countdownNumber++;
-    this.state.countdownDuration = COUNTDOWN_MS;
-    this.countdownTimer = this.clock.setTimeout(() => this.startMatch(), COUNTDOWN_MS);
+    this.stopCountdown();
+    this.countdownTicker = this.countSeconds(COUNTDOWN_SECONDS, (seconds) => {
+      this.state.countdownSeconds = seconds;
+    });
+    this.countdownTimer = this.clock.setTimeout(() => this.startMatch(), COUNTDOWN_SECONDS * SECOND_MS);
   }
 
   private startByOwner(client: Client) {
@@ -365,11 +460,13 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
 
   private stopCountdown() {
     this.countdownTimer?.clear();
-    this.state.countdownDuration = 0;
+    this.countdownTicker?.clear();
+    this.state.countdownSeconds = 0;
   }
 
   private startMatch() {
     this.stopCountdown();
+    [...this.lockTickers.keys()].forEach((playerId) => this.unlockSeat(playerId));
     this.lock();
     this.openChipsMatch();
     this.showRound(startMatch(this.state.order.toArray(), { lifeJoker: this.state.lifeJoker }));
@@ -388,7 +485,10 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
       .then((opened) => {
         this.state.matchId = opened.matchId;
         this.state.pointValue = opened.pointValue;
+        this.state.pot = opened.pot;
         this.mirrorFinances(opened.finances);
+        this.droppedWhileWaiting.forEach((client) => this.rememberSeat(client));
+        this.droppedWhileWaiting.clear();
       })
       .catch((error) => this.abortMatch(error));
   }
@@ -661,7 +761,9 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
   }
 
   private removePlayer(id: string) {
+    this.unlockSeat(id);
     this.state.players.delete(id);
+    openMatches.forgetRoom(this.userIds.get(id) ?? "", this.roomId);
     this.userIds.delete(id);
     const seat = this.state.order.indexOf(id);
     if (seat !== -1) {

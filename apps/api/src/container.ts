@@ -8,6 +8,8 @@ import { InternalService } from "./modules/internal/internal.service.ts";
 import { MatchesService } from "./modules/matches/matches.service.ts";
 import type { AvatarStorage } from "./modules/profile/avatar-storage/avatar-storage.ts";
 import { ProfileService } from "./modules/profile/profile.service.ts";
+import { ProgressService } from "./modules/progress/progress.service.ts";
+import { StatsService } from "./modules/stats/stats.service.ts";
 import type { PaymentProvider } from "./modules/store/payment/payment-provider.ts";
 import { StoreService } from "./modules/store/store.service.ts";
 import { WalletService } from "./modules/wallet/wallet.service.ts";
@@ -28,6 +30,8 @@ export interface Services {
   auth: AuthService;
   profile: ProfileService;
   wallet: WalletService;
+  progress: ProgressService;
+  stats: StatsService;
   store: StoreService;
   matches: MatchesService;
   friendsMatches: FriendsMatchesService;
@@ -76,7 +80,7 @@ function createMatches({ repositories, unitOfWork, now }: BuildInput): MatchesSe
   });
 }
 
-function createInternal({ auth, profile, wallet, matches }: Omit<Services, "store" | "internal" | "friendsMatches">): InternalService {
+function createInternal({ auth, profile, wallet, matches }: Omit<Services, "store" | "internal" | "friendsMatches" | "progress" | "stats">): InternalService {
   return new InternalService({
     authService: auth,
     profileService: profile,
@@ -98,8 +102,10 @@ export function createServices(dependencies: AppDependencies): Services {
     now,
   });
   const wallet = new WalletService({ walletRepository: repositories.wallet, now });
+  const progress = new ProgressService({ progressRepository: repositories.progress, avatarStorage: dependencies.avatarStorage, now });
+  const stats = new StatsService({ statsRepository: repositories.stats });
   const matches = createMatches(input);
   const internal = createInternal({ auth, profile, wallet, matches });
   const friendsMatches = new FriendsMatchesService({ friendsMatchesRepository: repositories.friendsMatches, usersRepository: repositories.users, now });
-  return { auth, profile, wallet, store: createStore(input), matches, friendsMatches, internal };
+  return { auth, profile, wallet, progress, stats, store: createStore(input), matches, friendsMatches, internal };
 }

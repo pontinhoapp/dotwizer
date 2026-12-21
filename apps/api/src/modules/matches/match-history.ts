@@ -29,6 +29,8 @@ export function summarizePlayers({ players, nicknames, sums }: SummarizePlayersI
       userId: player.userId,
       nickname: nicknames[player.userId] ?? null,
       startBalance: player.startBalance,
+      ante: totalOf({ sums, type: "ANTE", side: "fromAccount", account }) - totalOf({ sums, type: "ANTE", side: "toAccount", account }),
+      pot: totalOf({ sums, type: "POT", side: "toAccount", account }),
       paid: totalOf({ sums, type: "ROUND_PAYMENT", side: "fromAccount", account }),
       received: totalOf({ sums, type: "ROUND_PAYMENT", side: "toAccount", account }),
       deficitCleared: totalOf({ sums, type: "DEFICIT_OFFSET", side: "fromAccount", account }),

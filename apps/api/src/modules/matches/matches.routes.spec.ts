@@ -74,12 +74,14 @@ describe("matches routes", () => {
       deficitCleared: 0,
       deficit: 0,
       winBonus: 50,
-      result: 70,
-      finalBalance: 5120,
+      ante: 500,
+      pot: 1500,
+      result: 1070,
+      finalBalance: 6120,
     });
     assert.deepStrictEqual(
       [summaries[players[1].userId].paid, summaries[players[1].userId].finalBalance],
-      [50, 4950],
+      [50, 4450],
     );
   });
 

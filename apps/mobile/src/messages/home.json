@@ -3,6 +3,8 @@
   "officialName": "Pontinho",
   "loadingData": "Carregando seus dados…",
   "play": "Jogar",
+  "matchIsOver": "Essa partida já terminou.",
+  "openMatchHint": "Seu lugar está guardado. Enquanto ela não acabar, você não entra em outra mesa.",
   "connectionClosed": "A conexão com a sala foi encerrada",
   "joinFailed": "Não foi possível entrar na sala",
   "signOut": "Sair",

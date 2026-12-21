@@ -26,6 +26,7 @@ export const Player = schema({
   awaitingReturn: t.boolean().default(false),
   bot: t.boolean().default(false),
   bluffed: t.boolean().default(false),
+  lockSeconds: t.uint8().default(0),
   connection: t.string().default("connected"),
   chipsResult: t.int32().default(0),
   chipsDeficit: t.uint32().default(0),
@@ -52,13 +53,13 @@ export const PontinhoState = schema({
   table: t.uint8().default(0),
   matchId: t.string().default(""),
   pointValue: t.uint32().default(0),
+  pot: t.uint32().default(0),
   currentTurn: t.string().default(""),
   hasDrawn: t.boolean().default(false),
   discardIsFree: t.boolean().default(false),
   turnNumber: t.uint32().default(0),
   turnDuration: t.uint32().default(0),
-  countdownNumber: t.uint32().default(0),
-  countdownDuration: t.uint32().default(0),
+  countdownSeconds: t.uint8().default(0),
   returnNumber: t.uint32().default(0),
   returnDuration: t.uint32().default(0),
   lastDiscarder: t.string().default(""),
@@ -79,6 +80,10 @@ export type PontinhoState = SchemaType<typeof PontinhoState>;
 
 export const ROOM_NAME = "pontinho";
 export const TABLES_PATH = "/tables";
+export const SEAT_PATH = "/seat";
+
+export type ActiveSeat = { reconnectionToken: string; connected: boolean; left: boolean };
+export type SeatResponse = { seat: ActiveSeat | null };
 
 export type SeatedPlayer = { nickname: string; photoUrl: string };
 export type TableListing = { table: number; players: SeatedPlayer[] };
@@ -102,7 +107,7 @@ export const friendsCodeSchema = z.string().length(FRIENDS_CODE_LENGTH).regex(ne
 export const createOptionsSchema = z.union([
   z.object({ bots: z.literal(true), seats: seatsSchema, lifeJoker: z.boolean().default(false), table: tableSchema.optional() }),
   z.object({ bots: z.literal(false), table: tableSchema }),
-  z.object({ friends: z.literal(true), seats: seatsSchema, lifeJoker: z.boolean().default(false), table: tableSchema, centsPerPoint: z.number().int().positive().optional() }),
+  z.object({ friends: z.literal(true), lifeJoker: z.boolean().default(false), table: tableSchema, centsPerPoint: z.number().int().positive().optional() }),
 ]);
 
 export const entryOptionsSchema = z.union([createOptionsSchema, z.object({ code: friendsCodeSchema })]);

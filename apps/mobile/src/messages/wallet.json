@@ -1,5 +1,6 @@
 {
   "balance": "Fichas",
-  "claimDailyBonus": "Resgatar bônus diário (+{amount})",
-  "dailyBonusClaimed": "Bônus de hoje já resgatado"
+  "checkIn": "Fazer check-in diário",
+  "checkInAmount": "+{amount} fichas",
+  "dailyBonusClaimed": "Check-in de hoje já feito"
 }

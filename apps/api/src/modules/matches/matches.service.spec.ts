@@ -115,7 +115,7 @@ describe("MatchesService", () => {
       [userAccount({ userId: caio })]: 5000,
     };
 
-    it("stores the starting balance of each player and the point value of the table, charging nothing", async () => {
+    it("stores the starting balance of each player and the point value of the table, and charges the ante", async () => {
       const { service, created, entries } = buildService({ balances });
 
       const started = await service.start({ table: 2, playerIds: [ana, bia, caio] });
@@ -125,13 +125,17 @@ describe("MatchesService", () => {
           tableId: 2,
           pointValue: 5,
           players: [
-            { userId: ana, startBalance: 5000 },
-            { userId: bia, startBalance: 7000 },
-            { userId: caio, startBalance: 5000 },
+            { userId: ana, startBalance: 5000, result: -500 },
+            { userId: bia, startBalance: 7000, result: -500 },
+            { userId: caio, startBalance: 5000, result: -500 },
           ],
         },
       ]);
-      assert.deepStrictEqual(entries, []);
+      assert.deepStrictEqual(
+        entries.map(({ fromAccount, toAccount, amount, type }) => [fromAccount, toAccount, amount, type]),
+        [ana, bia, caio].map((userId) => [userAccount({ userId }), `pot:${matchId}`, 500, "ANTE"]),
+      );
+      assert.strictEqual(started.ante, 500);
       assert.strictEqual(started.matchId, matchId);
       assert.strictEqual(started.pointValue, 5);
       assert.deepStrictEqual(started.players, [
@@ -146,7 +150,7 @@ describe("MatchesService", () => {
 
       await service.start({ table: 2, playerIds: [caio, ana, bia] });
 
-      assert.deepStrictEqual(locked, [[ana, bia, caio]]);
+      assert.deepStrictEqual(locked[0], [ana, bia, caio]);
     });
 
     it("refuses a player who is still in a match that was not finished", async () => {
@@ -362,9 +366,9 @@ describe("MatchesService", () => {
           winnerId: ana,
           finishedAt,
           players: [
-            { userId: ana, winBonus: 50, finalBalance: 1200 },
-            { userId: bia, winBonus: 0, finalBalance: 900 },
-            { userId: caio, winBonus: 0, finalBalance: 850 },
+            { userId: ana, result: 0, winBonus: 50, finalBalance: 1200 },
+            { userId: bia, result: 0, winBonus: 0, finalBalance: 900 },
+            { userId: caio, result: 0, winBonus: 0, finalBalance: 850 },
           ],
         },
       ]);
@@ -416,9 +420,9 @@ describe("MatchesService", () => {
           winnerId: ana,
           finishedAt,
           players: [
-            { userId: ana, winBonus: 0, finalBalance: 1200 },
-            { userId: bia, winBonus: 0, finalBalance: 900 },
-            { userId: caio, winBonus: 0, finalBalance: 850 },
+            { userId: ana, result: 0, winBonus: 0, finalBalance: 1200 },
+            { userId: bia, result: 0, winBonus: 0, finalBalance: 900 },
+            { userId: caio, result: 0, winBonus: 0, finalBalance: 850 },
           ],
         },
       ]);
@@ -449,9 +453,9 @@ describe("MatchesService", () => {
           winnerId: ana,
           finishedAt,
           players: [
-            { userId: ana, winBonus: 50, finalBalance: 1200 },
-            { userId: bia, winBonus: 0, finalBalance: undefined },
-            { userId: caio, winBonus: 0, finalBalance: 850 },
+            { userId: ana, result: 0, winBonus: 50, finalBalance: 1200 },
+            { userId: bia, result: 0, winBonus: 0, finalBalance: undefined },
+            { userId: caio, result: 0, winBonus: 0, finalBalance: 850 },
           ],
         },
       ]);
