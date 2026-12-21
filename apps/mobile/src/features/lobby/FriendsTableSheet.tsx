@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
+import { MAX_PLAYERS, MIN_PLAYERS } from "@pontinho/protocol";
 import { CHIP_TABLES } from "@pontinho/rules";
 import { profileQueryOptions } from "@/shared/api/profile";
 import { formatChips } from "@/shared/format/numbers";
@@ -34,6 +35,7 @@ export function FriendsTableSheet({ visible, connecting, error, onClose, onCreat
       <Text accessibilityRole="header" style={styles.title}>
         {lobby.chooseTable}
       </Text>
+      <Text style={styles.message}>{lobby.friendsSeats.replaceAll("{min}", String(MIN_PLAYERS)).replace("{max}", String(MAX_PLAYERS))}</Text>
       <Text style={styles.message}>{lobby.friendsChips}</Text>
       <View style={styles.list}>
         {CHIP_TABLES.map(({ id, minimumBalance }) => {

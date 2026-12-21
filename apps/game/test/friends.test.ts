@@ -3,7 +3,7 @@ import { ErrorCode, type Room } from "@colyseus/sdk";
 import { FRIENDS_CODE_ALPHABET, JOIN_REFUSALS } from "@pontinho/protocol";
 import { editGame, flush, playerOf, setupServer, withHand, withPoints } from "./support/harness.js";
 
-const FRIENDS = { friends: true, seats: 4, lifeJoker: true, table: 3 };
+const FRIENDS = { friends: true, lifeJoker: true, table: 3 };
 
 async function drop(client: Room) {
   client.reconnection.enabled = false;
@@ -23,7 +23,7 @@ describe("PontinhoRoom with friends", () => {
     return { room, clients };
   }
 
-  it("opens a private room whose id is a 6 character code, with the chosen seats and joker", async () => {
+  it("opens a private room whose id is a 6 character code, with 4 seats and the chosen joker", async () => {
     const { room } = await friendsRoom(["Lucas"]);
 
     assert.match(room.roomId, new RegExp(`^[${FRIENDS_CODE_ALPHABET}]{6}$`));
@@ -213,13 +213,19 @@ describe("PontinhoRoom with friends", () => {
 
     await assert.rejects(connectWith(room, api.addAccount("Ana"), { code: "abc" }), (error: { message: string }) => error.message === JOIN_REFUSALS.invalidOptions.message);
     await assert.rejects(createRoom({ code: "ABCDEF" }));
-    await assert.rejects(createRoom({ friends: true, seats: 7, table: 3 }));
-    await assert.rejects(createRoom({ friends: true, seats: 3 }));
-    await assert.rejects(createRoom({ friends: true, seats: 3, table: 8 }));
+    await assert.rejects(createRoom({ friends: true }));
+    await assert.rejects(createRoom({ friends: true, table: 8 }));
+  });
+
+  it("keeps 4 seats when an older app still sends its own number", async () => {
+    const room = await createRoom({ ...FRIENDS, seats: 6 });
+
+    assert.strictEqual(room.state.seats, 4);
+    assert.strictEqual(room.maxClients, 4);
   });
 
   it("keeps the chips tables as strict as before", async () => {
-    const room = await createRoom({ bots: false, table: 1, friends: true, seats: 3 });
+    const room = await createRoom({ bots: false, table: 1, friends: true });
 
     assert.strictEqual(room.state.friends, false);
     assert.strictEqual(room.state.table, 1);

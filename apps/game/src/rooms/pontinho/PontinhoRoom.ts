@@ -95,7 +95,7 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
   async onCreate(options: unknown) {
     const parsed = createOptionsSchema.parse(options);
     if ("friends" in parsed) {
-      await this.openToFriends(parsed.seats, parsed.lifeJoker, parsed.table, parsed.centsPerPoint ?? 0);
+      await this.openToFriends(parsed.lifeJoker, parsed.table, parsed.centsPerPoint ?? 0);
       return;
     }
     this.withBots = parsed.bots;
@@ -105,11 +105,11 @@ export abstract class PontinhoRoom extends Room<{ state: PontinhoState; client: 
     this.state.lifeJoker = parsed.bots && parsed.lifeJoker;
   }
 
-  private async openToFriends(seats: number, lifeJoker: boolean, table: number, centsPerPoint: number) {
+  private async openToFriends(lifeJoker: boolean, table: number, centsPerPoint: number) {
     this.roomId = await newFriendsCode();
     await this.setPrivate();
-    this.maxClients = seats;
-    this.state.seats = seats;
+    this.maxClients = MAX_PLAYERS;
+    this.state.seats = MAX_PLAYERS;
     this.state.lifeJoker = lifeJoker;
     this.state.table = table;
     this.state.friends = true;

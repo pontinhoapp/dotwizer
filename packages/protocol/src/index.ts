@@ -102,7 +102,7 @@ export const friendsCodeSchema = z.string().length(FRIENDS_CODE_LENGTH).regex(ne
 export const createOptionsSchema = z.union([
   z.object({ bots: z.literal(true), seats: seatsSchema, lifeJoker: z.boolean().default(false), table: tableSchema.optional() }),
   z.object({ bots: z.literal(false), table: tableSchema }),
-  z.object({ friends: z.literal(true), seats: seatsSchema, lifeJoker: z.boolean().default(false), table: tableSchema, centsPerPoint: z.number().int().positive().optional() }),
+  z.object({ friends: z.literal(true), lifeJoker: z.boolean().default(false), table: tableSchema, centsPerPoint: z.number().int().positive().optional() }),
 ]);
 
 export const entryOptionsSchema = z.union([createOptionsSchema, z.object({ code: friendsCodeSchema })]);

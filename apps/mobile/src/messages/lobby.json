@@ -38,6 +38,7 @@
   "signInToJoinRoom": "Entre para jogar na sala {code}",
   "chooseTable": "Escolha a mesa",
   "createRoom": "Criar sala",
+  "friendsSeats": "De {min} a {max} jogadores. Com {min} na sala, você já pode começar.",
   "friendsChips": "Fichas só desta partida, sem mexer no seu saldo",
   "pixPerPointLabel": "Acerto por Pix, em reais por ponto",
   "pixPerPointHint": "Deixe vazio para jogar sem Pix. Exemplo: 0,10",
