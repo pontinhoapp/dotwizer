@@ -12,7 +12,7 @@ export const CARD_RATIO = 1.4;
 
 export type CardStyleName = keyof typeof DECK_IMAGES;
 
-export const CARD_STYLES: CardStyleName[] = ["jumbo", "zodiac", "cartoon", "neon"];
+export const CARD_STYLES: CardStyleName[] = ["jumbo", "zodiac", "cartoon"];
 
 export const CardStyleContext = createContext<CardStyleName>("jumbo");
 
