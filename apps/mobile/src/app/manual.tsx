@@ -1,6 +1,5 @@
-import { EmptyScreen } from "@/shared/ui/EmptyScreen";
-import home from "@/messages/home.json";
+import { ManualScreen } from "@/features/manual/ManualScreen";
 
 export default function Manual() {
-  return <EmptyScreen title={home.manual} />;
+  return <ManualScreen />;
 }

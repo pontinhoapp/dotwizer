@@ -1,0 +1,155 @@
+{
+  "title": "Manual DotWizer",
+  "exit": "Sair do manual",
+  "progress": "Passo {step} de {total}",
+  "goToStep": "Ir para o passo {step}: {title}",
+  "previous": "Anterior",
+  "next": "Avançar",
+  "finish": "Concluir",
+  "nextScene": "Próxima cena",
+  "replay": "Ver de novo",
+  "right": "Isso!",
+  "wrong": "Ainda não.",
+  "yourTurn": "Sua vez de tentar",
+  "table": "Mesa",
+  "hand": "Sua mão",
+  "stock": "Monte",
+  "discard": "Descarte",
+  "flipped": "Virada",
+  "points": "{points} pontos",
+  "chips": "{chips} fichas",
+  "limit": "Limite: {points}",
+  "you": "Você",
+  "ana": "Ana",
+  "beto": "Beto",
+  "cardName": "{rank} de {suit}",
+  "ranks": { "A": "Ás", "J": "Valete", "Q": "Dama", "K": "Rei" },
+  "suits": { "spades": "espadas", "hearts": "copas", "diamonds": "ouros", "clubs": "paus" },
+  "joker": "Coringa",
+  "end": {
+    "title": "Pronto para a mesa!",
+    "text": "Você passou por todas as regras. No treino dá para praticar com robôs, sem gastar fichas.",
+    "train": "Treinar agora",
+    "restart": "Rever do começo",
+    "home": "Voltar ao menu"
+  },
+  "steps": {
+    "goal": {
+      "title": "O objetivo",
+      "text": "Junte suas cartas em jogos, que são trincas e sequências, e fique sem nenhuma na mão antes dos outros.",
+      "captions": [
+        "São 2 baralhos e 4 coringas: 108 cartas.",
+        "Cada jogador recebe 9 cartas.",
+        "Na sua vez, você compra uma e fica com 10.",
+        "Com os jogos prontos, você baixa na mesa.",
+        "E descarta a última. Sem cartas na mão, você bateu!"
+      ]
+    },
+    "set": {
+      "title": "Trinca",
+      "text": "Três ou quatro cartas do mesmo valor, cada uma de um naipe. Coringa não entra em trinca.",
+      "captions": ["Três cartas 8, de naipes diferentes.", "Isso é uma trinca.", "Ela também pode começar com os quatro naipes."],
+      "question": "Qual carta completa esta trinca?",
+      "answers": ["O 9♠ já está no jogo. Para começar uma trinca, os naipes não se repetem.", "Três 9 de naipes diferentes: ♠, ♥ e ♦.", "O coringa só entra em sequência, nunca em trinca."]
+    },
+    "run": {
+      "title": "Sequência",
+      "text": "Três ou mais cartas seguidas do mesmo naipe. O ás entra antes do 2 ou depois do rei.",
+      "captions": ["5, 6 e 7, todas de copas.", "Em ordem e do mesmo naipe: é uma sequência.", "O ás pode começar: A, 2, 3.", "Ou terminar: Q, K, A."],
+      "question": "Qual destas sequências vale?",
+      "answers": ["A sequência não dá a volta: depois do ás alto não vem o 2.", "A ordem está certa, mas a dama é de outro naipe.", "O ás vale depois do rei, e as três são de paus."]
+    },
+    "joker": {
+      "title": "Coringa",
+      "text": "Ele faz o papel de uma carta que falta no meio da sequência. São até 2 por jogo, nunca lado a lado nem na ponta, a não ser na jogada em que você bate.",
+      "captions": [
+        "Falta o 5♣ entre o 4♣ e o 6♣.",
+        "O coringa ocupa o lugar dele.",
+        "Quem tem o 5♣ pode trocar pelo coringa da mesa.",
+        "O coringa não vai para a mão: entra na hora em outro jogo."
+      ],
+      "question": "Você ainda tem várias cartas na mão. Qual jogo pode baixar?",
+      "answers": ["Aqui o coringa ficou na ponta. Isso só vale na jogada em que você bate.", "O coringa faz o papel do 6♠, no meio da sequência.", "Isso seria uma trinca, e coringa não entra em trinca."]
+    },
+    "wild": {
+      "title": "Coringa de vira",
+      "text": "É opcional, no treino e com amigos. Uma carta é virada no começo da rodada, e a seguinte na ordem vira coringa nos dois naipes da mesma cor.",
+      "captions": ["A rodada vai começar.", "Virou o 8♥: agora o 9♥ e o 9♦ são coringas, marcados com estrela.", "O 9♦ faz o papel do 5♠."],
+      "question": "Virou o K♠. Qual destas cartas é coringa?",
+      "answers": ["Depois do rei vem o ás, e paus tem a mesma cor de espadas.", "O valor está certo, mas copas é vermelho, e a virada é preta.", "A dama vem antes do rei. O coringa é a carta seguinte."]
+    },
+    "turn": {
+      "title": "A sua vez",
+      "text": "Compre do monte ou pegue a última carta do descarte. Depois baixe jogos, se quiser, e descarte uma. Você tem 30 segundos.",
+      "captions": [
+        "Ana descartou o 6♣, que completa seu 4♣ e 5♣.",
+        "Selecione as duas e toque no descarte: o jogo vai direto para a mesa.",
+        "Para encerrar a vez, selecione uma carta e toque no descarte.",
+        "Se o descarte não serve, toque no monte para comprar."
+      ],
+      "question": "Ana descartou o 8♦. Com quais cartas da mão você pode pegá-lo?",
+      "answers": ["Com elas o 8♦ forma jogo na mesma hora, como a regra pede.", "Não forma jogo. Do descarte, só se pega carta para usar na hora.", "Falta o 9♦ entre o 8♦ e o 10♦."]
+    },
+    "discard": {
+      "title": "Encaixar e descartar",
+      "text": "Depois de comprar, você pode encaixar cartas em qualquer jogo da mesa. Não pode descartar coringa nem carta que encaixa.",
+      "captions": [
+        "Há dois jogos na mesa. Pode encaixar em qualquer um, seu ou dos outros.",
+        "Selecione o 3♣ e toque na sequência.",
+        "A trinca aceita repetida de um naipe que já está nela, mas não o naipe que falta.",
+        "O K♦ não encaixa em nada: pode ir para o descarte."
+      ],
+      "question": "Com estes jogos na mesa, qual carta você pode descartar?",
+      "answers": ["Paus é o naipe que falta na trinca, então o 10♣ não encaixa e está liberado.", "O 7♥ continua a sequência de copas. Encaixe em vez de descartar.", "Coringa nunca pode ser descartado."]
+    },
+    "goOut": {
+      "title": "Bater",
+      "text": "Bate quem fica sem cartas, descartando a última ou usando todas na mesa. A rodada acaba na hora.",
+      "captions": [
+        "Você está quase lá: só faltam três cartas.",
+        "Você compra o K♣, que não ajuda.",
+        "Nesta jogada, o coringa pode ficar na ponta.",
+        "Descarte a última carta. Você bateu!"
+      ],
+      "question": "Você já comprou. Qual carta descarta para bater?",
+      "answers": ["Sem o 6♣, sobram 7♣, 8♣ e 8♥, que não formam jogo.", "Sem o 7♣, a sequência se quebra.", "Sem o 8♣, sobram só duas cartas de paus e o 8♥.", "Você baixa 6♣, 7♣ e 8♣, descarta o 8♥ e fica sem cartas."]
+    },
+    "outOfTurn": {
+      "title": "Bater fora da vez",
+      "text": "Quando o jogador da vez compra do monte, a carta do descarte fica livre para os outros, menos para quem a descartou. Anunciou e não fechou a mão? É blefe, e você não bate mais fora da vez na rodada.",
+      "captions": [
+        "Ana descartou a Q♣. A vez é do Beto.",
+        "Beto comprou do monte. A Q♣ ficou livre.",
+        "Ela fecha sua mão inteira: toque duas vezes na mesa e bata!"
+      ],
+      "question": "O 7♦ ficou livre. Com qual mão você bate?",
+      "answers": ["Você baixa a sequência, mas sobram duas cartas. Só uma pode ir para o descarte.", "Você baixa 5♦, 6♦ e 7♦, descarta o K♠ e fica sem cartas.", "O 7♦ não forma jogo com essas cartas. Seria um blefe."]
+    },
+    "points": {
+      "title": "Pontos da mão",
+      "text": "Quem bate não soma nada. Os outros somam as cartas que sobraram, e quanto menos, melhor. Se as cartas acabarem sem batida, vence a rodada quem tem menos pontos no total.",
+      "captions": ["De 2 a 10, vale o próprio número.", "Valete, dama e rei valem 10.", "O ás vale 15.", "O coringa vale 20. Total desta mão: {points} pontos."],
+      "question": "Outra pessoa bateu e você ficou com estas cartas. Quantos pontos?",
+      "answers": ["O ás vale 15 pontos, não 1.", "15 do ás, 10 da dama e 5 do cinco.", "A dama vale 10 pontos, não 12."]
+    },
+    "limit": {
+      "title": "Passou de 100",
+      "text": "Os pontos somam a cada rodada. Quem passa de 100 pode voltar ou sair da disputa. A partida acaba quando só um jogador fica com até 100, e ele vence.",
+      "captions": [
+        "O placar depois de algumas rodadas.",
+        "Com 100 pontos exatos, você continua.",
+        "Acima de 100, você tem 15 segundos para escolher se volta.",
+        "Se voltar, fica com a maior pontuação entre os que seguem: {points}."
+      ],
+      "question": "Você foi a 112. Ana tem 40 e Beto, 95. Com quantos pontos você volta?",
+      "answers": ["40 é a menor pontuação. Você volta com a maior.", "95 é a maior pontuação entre os que ficaram.", "O 100 é o limite, não a pontuação de volta."]
+    },
+    "chips": {
+      "title": "Fichas",
+      "text": "Nas mesas online, quem não bateu paga os pontos da mão, em fichas, a quem bateu. Se faltar saldo, o resto vira déficit, abatido do que você ganhar na mesma partida. O vencedor da partida leva um bônus de {bonus} vezes o valor do ponto.",
+      "captions": ["Ana bateu, e você ficou com {points} pontos.", "O ponto desta mesa vale {pointValue} fichas: você paga {chips} para Ana."],
+      "question": "O ponto vale 10 fichas, você ficou com 30 pontos e só tem 200 fichas. Quanto paga agora?",
+      "answers": ["Essa é a conta toda, mas ninguém paga mais do que tem.", "Você paga as 200 que tem. As outras 100 viram déficit, e você continua na partida.", "Você paga o que tem. Só o que falta vira déficit."]
+    }
+  }
+}
