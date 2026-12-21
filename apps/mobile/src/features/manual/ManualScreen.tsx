@@ -18,14 +18,15 @@ import { STEPS } from "./steps";
 
 export function ManualScreen() {
   const [index, setIndex] = useState(0);
+  const [replays, setReplays] = useState(0);
   const { cardStyle } = useCardStyle();
   const finished = index === STEPS.length;
 
   return (
     <CardStyleContext value={cardStyle}>
-      <Screen key={index}>
+      <Screen key={`${index}-${replays}`}>
         <ScreenHeader title={manual.title} backLabel={manual.exit} onBack={goBackOrHome} />
-        {finished ? <ManualEnd onRestart={() => setIndex(0)} /> : <ManualStep index={index} onGoTo={setIndex} />}
+        {finished ? <ManualEnd onRestart={() => setIndex(0)} /> : <ManualStep index={index} onGoTo={setIndex} onReplay={() => setReplays(replays + 1)} />}
       </Screen>
       {finished && <Confetti />}
     </CardStyleContext>
@@ -34,8 +35,10 @@ export function ManualScreen() {
 
 type NavigationProps = { index: number; onGoTo: (index: number) => void };
 
-function ManualStep({ index, onGoTo }: NavigationProps) {
+function ManualStep({ index, onGoTo, onReplay }: NavigationProps & { onReplay: () => void }) {
   const { title, text, frames, question } = STEPS[index];
+  const [frameIndex, setFrameIndex] = useState(0);
+  const sceneEnded = frameIndex === frames.length - 1;
 
   return (
     <>
@@ -44,8 +47,15 @@ function ManualStep({ index, onGoTo }: NavigationProps) {
         {title}
       </Text>
       <Text style={styles.text}>{text}</Text>
-      <Scene frames={frames} />
+      <Scene frames={frames} index={frameIndex} onAdvance={setFrameIndex} />
       {question && <QuestionCard {...question} />}
+      <View style={styles.replaySpace}>
+        {sceneEnded && (
+          <Pressable onPress={onReplay} accessibilityRole="button" style={styles.replay}>
+            <Text style={styles.replayText}>{manual.replay}</Text>
+          </Pressable>
+        )}
+      </View>
       <View style={styles.navigation}>
         {index > 0 && (
           <View style={styles.navigationButton}>
@@ -102,7 +112,10 @@ function ManualEnd({ onRestart }: { onRestart: () => void }) {
 const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 22, fontFamily: fonts.display },
   text: { color: colors.textSoft, fontSize: 15, lineHeight: 22, fontFamily: fonts.regular },
-  navigation: { flexDirection: "row", gap: 10, marginTop: "auto" },
+  replaySpace: { minHeight: 44, marginTop: "auto" },
+  replay: { alignSelf: "center", minHeight: 44, justifyContent: "center", paddingHorizontal: 16 },
+  replayText: { color: colors.action, fontSize: 14, fontFamily: fonts.semibold },
+  navigation: { flexDirection: "row", gap: 10 },
   navigationButton: { flex: 1 },
   progressText: { color: colors.muted, fontSize: 13, fontFamily: fonts.semibold },
   progress: { flexDirection: "row", marginHorizontal: -2 },

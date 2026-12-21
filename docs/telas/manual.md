@@ -26,7 +26,7 @@ Sem chamada à API. Nada é gravado: quem sai no meio recomeça do passo 1, e tr
 ## Comportamento
 
 - A barra de progresso leva a qualquer passo. "Anterior" e "Avançar" ficam no fim da tela, e a seta do topo sai do manual.
-- A cena avança sozinha a cada 3,2 s e para no último quadro. "Próxima cena" adianta e "Ver de novo" recomeça. Com movimento reduzido, a cena só muda pelo botão e as cartas não deslizam.
+- A cena avança sozinha a cada 3,2 s e para no último quadro. "Ver de novo", em texto acima de "Anterior" e "Avançar", só aparece no fim: volta ao topo e recomeça o passo, com a pergunta em branco. Com movimento reduzido, os quadros trocam no mesmo ritmo, mas as cartas não deslizam. (Lucas, 20/12/2026)
 - Errar não trava: a pessoa pode tentar outra resposta ou avançar. O retorno traz texto e ícone, além da cor.
 - As cartas e o feltro seguem a escolha em Configurações, Aparência.
 - A tela final leva ao [treino](ajuste-da-partida.md), ao começo do manual ou ao menu.
